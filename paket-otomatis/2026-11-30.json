@@ -1,0 +1,78 @@
+{
+  "week": "2026-11-30",
+  "theme": "End of Semester",
+  "packs": [
+    {
+      "title": "End of Semester · SD",
+      "type": "kosakata",
+      "level": "SD",
+      "tier": 2,
+      "items": [
+        { "q": "study", "a": "belajar" },
+        { "q": "homework", "a": "pekerjaan rumah / PR" },
+        { "q": "eraser", "a": "penghapus" },
+        { "q": "ruler", "a": "penggaris" },
+        { "q": "classroom", "a": "ruang kelas / kelas" },
+        { "q": "teacher", "a": "guru" },
+        { "q": "friend", "a": "teman" },
+        { "q": "write", "a": "menulis" },
+        { "q": "calendar", "a": "kalender" },
+        { "q": "notebook", "a": "buku tulis / buku catatan" }
+      ]
+    },
+    {
+      "title": "End of Semester · SMP",
+      "type": "kosakata",
+      "level": "SMP",
+      "tier": 2,
+      "items": [
+        { "q": "final exam", "a": "ujian akhir" },
+        { "q": "report card", "a": "rapor" },
+        { "q": "classmate", "a": "teman sekelas" },
+        { "q": "timetable", "a": "jadwal pelajaran / jadwal" },
+        { "q": "school holiday", "a": "libur sekolah / liburan sekolah" },
+        { "q": "prepare", "a": "menyiapkan / mempersiapkan" },
+        { "q": "practice", "a": "latihan / berlatih" },
+        { "q": "answer sheet", "a": "lembar jawaban" },
+        { "q": "question", "a": "pertanyaan / soal" },
+        { "q": "remember", "a": "ingat / mengingat" }
+      ]
+    },
+    {
+      "title": "End of Semester · SMA",
+      "type": "kosakata",
+      "level": "SMA",
+      "tier": 2,
+      "items": [
+        { "q": "assessment", "a": "penilaian / asesmen" },
+        { "q": "achievement", "a": "prestasi / pencapaian" },
+        { "q": "deadline", "a": "tenggat waktu / batas waktu" },
+        { "q": "attendance", "a": "kehadiran / absensi" },
+        { "q": "improve", "a": "meningkatkan / memperbaiki" },
+        { "q": "effort", "a": "usaha / upaya" },
+        { "q": "hand in", "a": "mengumpulkan / menyerahkan" },
+        { "q": "look forward to", "a": "menantikan / tidak sabar menunggu" },
+        { "q": "semester break", "a": "libur semester / liburan semester" },
+        { "q": "catch up", "a": "mengejar ketinggalan" }
+      ]
+    },
+    {
+      "title": "End of Semester · Semua Jenjang",
+      "type": "kosakata",
+      "level": "SEMUA",
+      "tier": 2,
+      "items": [
+        { "q": "test", "a": "tes / ujian" },
+        { "q": "result", "a": "hasil" },
+        { "q": "plan", "a": "rencana / merencanakan" },
+        { "q": "pack", "a": "berkemas / mengemas" },
+        { "q": "excited", "a": "gembira / bersemangat" },
+        { "q": "finish", "a": "selesai / menyelesaikan" },
+        { "q": "proud", "a": "bangga" },
+        { "q": "rest", "a": "istirahat / beristirahat" },
+        { "q": "ready", "a": "siap" },
+        { "q": "busy", "a": "sibuk" }
+      ]
+    }
+  ]
+}
