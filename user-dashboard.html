@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <title>Beranda - ExtraCourse</title>
-    <link rel="stylesheet" href="game-ui.css?v=2026-12-04-9">
+    <link rel="stylesheet" href="game-ui.css?v=2026-12-04-13">
     <style>
         body { visibility: hidden; } /* tampil setelah status login diketahui */
 
@@ -110,6 +110,51 @@
         .ladder .lr span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
         .ladder p { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
 
+        /* ===== Rumah hewan (Beranda) ===== */
+        .home-card { position: relative; height: 330px; border-radius: 22px; overflow: hidden; box-shadow: 0 6px 18px rgba(16,30,60,.14);
+            background: linear-gradient(180deg, #cfeafc 0%, #e8f5fd 58%, #bfe3a8 58.2%, #a8d58e 78%, var(--surface) 78%); }
+        .home-card .scene { position: absolute; left: 0; right: 0; top: 0; bottom: 74px; line-height: 0; }
+        .home-card .scene svg { width: 100%; height: 100%; display: block; }
+        .home-card .pet-stage { position: absolute; left: 50%; bottom: 80px; transform: translateX(-50%); width: 164px; height: 164px; background: none; border: 0; padding: 0; cursor: pointer; line-height: 0; }
+        .home-card .pet-stage svg { width: 164px; height: 164px; }
+        .bubble { position: absolute; left: 14px; top: 14px; max-width: 58%; background: #fff; color: #17201c; border-radius: 16px 16px 16px 4px; padding: 9px 12px; font-size: 13px; line-height: 1.35; box-shadow: 0 3px 10px rgba(0,0,0,.12); }
+        .bubble b { color: #1f6f4a; }
+        .bubble.pop { animation: bubblePop .35s ease-out; }
+        @keyframes bubblePop { 0% { transform: scale(.85); opacity: .4; } 100% { transform: none; opacity: 1; } }
+        .home-chips { position: absolute; right: 12px; top: 12px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+        .home-chips .hc { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 10px 0 6px; border-radius: 99px; background: rgba(255,255,255,.94); color: #17201c; font-size: 12.5px; font-weight: 800; text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .home-chips .hc .up { padding: 1px 6px; border-radius: 99px; background: var(--accent); color: var(--accent-ink); font-size: 10px; }
+        .home-foot { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 16px 11px; color: var(--text); background: var(--surface); border-top: 1px solid var(--line); }
+        .home-foot .r1 { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+        .home-foot .nm { font-size: 17px; font-weight: 800; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .home-foot .nm small { font-size: 12px; font-weight: 600; color: var(--muted); margin-left: 4px; }
+        .home-foot .nx { font-size: 12px; color: var(--muted); text-align: right; white-space: nowrap; }
+        .home-foot .xpbar { height: 8px; border-radius: 99px; background: var(--soft); margin-top: 6px; overflow: hidden; }
+        .home-foot .xpbar i { display: block; height: 100%; border-radius: 99px; }
+        .home-foot .links { display: flex; gap: 14px; margin-top: 6px; font-size: 12.5px; }
+        .home-foot .links button { border: 0; background: none; padding: 0; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; }
+        .home-card .pick { position: absolute; left: 50%; bottom: 112px; transform: translateX(-50%); }
+        /* ===== Misi hari ini ===== */
+        .mission-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 14px 14px 12px; }
+        .mission-card h3 { margin: 0; font-size: 16px; }
+        .mission-card .sub { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+        .mis { display: grid; gap: 8px; margin-top: 12px; }
+        .mi { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: var(--soft); color: var(--text); text-decoration: none; }
+        .mi .ck { flex: none; width: 26px; height: 26px; }
+        .mi .tx { min-width: 0; }
+        .mi b { display: block; font-size: 14px; line-height: 1.3; }
+        .mi small { display: block; color: var(--muted); font-size: 12px; margin-top: 1px; }
+        .mi .go { margin-left: auto; font-size: 12.5px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+        .mi.done b { color: var(--muted); text-decoration: line-through; }
+        .mis-foot { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 10px; }
+        .mis-foot b { color: var(--ok); }
+        /* Akun (dilipat) */
+        details.acct > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); font-weight: 700; color: var(--text); }
+        details.acct > summary::-webkit-details-marker { display: none; }
+        details.acct > summary span { color: var(--muted); font-weight: 500; font-size: 13px; }
+        details.acct[open] > summary { border-radius: var(--radius) var(--radius) 0 0; border-bottom: 0; }
+        details.acct .card { border-radius: 0 0 var(--radius) var(--radius); }
+        @media (prefers-reduced-motion: reduce) { .bubble.pop { animation: none; } }
         /* Nilai terbaik & riwayat */
         .rows { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
         .rows .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); }
@@ -150,12 +195,9 @@
     <main class="app">
         <a id="eventStrip" class="event-strip" href="toko.html" hidden></a>
         <div id="teamCard" class="team-card" hidden></div>
-        <div id="tierCard" class="tier-card" hidden></div>
-        <a id="weekRank" class="week-rank" href="leaderboard.html" hidden></a>
-        <a id="dailyCard" class="pack-week" href="harian.html" hidden></a>
-        <a id="packWeek" class="pack-week" href="gamelist.html" hidden></a>
-
-        <a class="btn block" href="gamelist.html">Main game</a>
+        <div id="homeCard" class="home-card" hidden></div>
+        <div id="ladderCard" class="card ladder-card" hidden></div>
+        <div id="missionCard" class="mission-card" hidden></div>
 
         <div id="gameStats" class="stats"></div>
 
@@ -167,16 +209,18 @@
             <div class="empty">Memuat...</div>
         </div>
 
-        <div class="sec">Akun</div>
-        <div class="card">
-            <dl class="kv">
-                <div><dt>Nama</dt><dd id="userName">Memuat...</dd></div>
-                <div><dt>Jenjang</dt><dd id="userLevel">-</dd></div>
-                <div><dt id="loginLabel">Email</dt><dd id="userLogin">-</dd></div>
-                <div><dt>Terakhir masuk</dt><dd id="lastLoginAt">-</dd></div>
-            </dl>
-            <button class="btn secondary block" id="logoutButton" style="margin-top:14px">Keluar</button>
-        </div>
+        <details class="acct">
+            <summary>Akun <span id="acctSum">Nama, email, keluar</span></summary>
+            <div class="card">
+                <dl class="kv">
+                    <div><dt>Nama</dt><dd id="userName">Memuat...</dd></div>
+                    <div><dt>Jenjang</dt><dd id="userLevel">-</dd></div>
+                    <div><dt id="loginLabel">Email</dt><dd id="userLogin">-</dd></div>
+                    <div><dt>Terakhir masuk</dt><dd id="lastLoginAt">-</dd></div>
+                </dl>
+                <button class="btn secondary block" id="logoutButton" style="margin-top:14px">Keluar</button>
+            </div>
+        </details>
     </main>
 
     <nav class="tabs" aria-label="Menu"><div class="in">
@@ -185,20 +229,20 @@
         <a href="leaderboard.html"><svg class="ico" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg>Peringkat</a>
     </div></nav>
 
-    <script type="module" src="notifications.js?v=2026-12-04-9"></script>
-    <script type="module" src="announcements.js?v=2026-12-04-9"></script>
-    <script type="module" src="recap.js?v=2026-12-04-9"></script>
+    <script type="module" src="notifications.js?v=2026-12-04-13"></script>
+    <script type="module" src="announcements.js?v=2026-12-04-13"></script>
+    <script type="module" src="recap.js?v=2026-12-04-13"></script>
 
     <script type="module">
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
         import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
         import { getFirestore, setDoc, doc, getDoc, getDocs, collection, query, where, onSnapshot, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
-        import "./game-scores.js?v=2026-12-04-9"; // window.loadQuestionPacks & loadWeekPackPoints
-        import { firebaseConfig, ADMIN_EMAIL, levelLabel, usernameFromEmail, escapeHtml, weekKeyFor, weeklyPoints, packMaxPoints, scorePoints, dayKeyFor, HOLIDAY, isHolidayTime, TEAM, teamProgress } from "./ec-common.js?v=2026-12-04-9";
-        import { dailyWords, DAILY_MIN_POOL } from "./daily.js?v=2026-12-04-9";
-        import { loadHistory, loadTeamWeeks } from "./weekly-results.js?v=2026-12-04-9";
-        import { TIERS, tierFor, xpByUser, tierBadge, coinsEarned, COIN_ICON } from "./tiers.js?v=2026-12-04-9";
-        import { PET_SPECIES, PET_NAME_MAX, STAGES, stageForTier, nextStageTier, petSvg, speciesOf, itemById, publicPet } from "./pets.js?v=2026-12-04-9";
+        import "./game-scores.js?v=2026-12-04-13"; // window.loadQuestionPacks & loadWeekPackPoints
+        import { firebaseConfig, ADMIN_EMAIL, levelLabel, usernameFromEmail, escapeHtml, weekKeyFor, weeklyPoints, packMaxPoints, scorePoints, dayKeyFor, HOLIDAY, isHolidayTime, TEAM, teamProgress, ADVENTURE_MAPS, adventureProgress } from "./ec-common.js?v=2026-12-04-13";
+        import { dailyWords, DAILY_MIN_POOL } from "./daily.js?v=2026-12-04-13";
+        import { loadHistory, loadTeamWeeks } from "./weekly-results.js?v=2026-12-04-13";
+        import { TIERS, tierFor, xpByUser, tierBadge, coinsEarned, COIN_ICON } from "./tiers.js?v=2026-12-04-13";
+        import { PET_SPECIES, PET_NAME_MAX, STAGES, stageForTier, nextStageTier, petSvg, speciesOf, itemById, itemSvg, publicPet } from "./pets.js?v=2026-12-04-13";
         // Salin hewan ke pets/{uid} (dibaca papan peringkat) jika belum sama
         async function syncPublicPet() {
             const pub = publicPet(myPet, myEquipped);
@@ -255,9 +299,7 @@
                         ? data.lastLoginAt.toDate().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
                         : 'Ini pertama kalinya';
                     await updateDoc(userRef, { lastLoginAt: serverTimestamp() });
-                    loadWeekRank(user.uid, data.level || null);
-                    loadPackWeek();
-                    loadDaily();
+                    loadHome(user.uid, data);
                     renderEvent();
                 } else {
                     // Profil sudah dihapus admin: hapus juga akun loginnya
@@ -299,64 +341,164 @@
             window.location.href = "index.html";
         });
 
-        // Ringkasan peringkat minggu ini: semua jenjang + jenjang sendiri
-        // (detail di leaderboard.html)
-        async function loadWeekRank(uid, level) {
+        // ===== Beranda: rumah hewan + misi hari ini =====
+        // Skor minggu ini semua siswa (sekali baca): dipakai tier/XP, Tantangan Bersama, dan misi paket hari ini.
+        async function loadHome(uid, data) {
+            let rows = [], scores = [];
             try {
                 const snap = await getDocs(query(collection(db, "gameScores"), where("week", "==", weekKeyFor())));
-                // Hanya paket soal guru, hasil terbaik per paket (sama dengan papan peringkat)
-                const scores = snap.docs.map((d) => d.data());
-                renderTier(uid, weeklyPoints(scores));
-                renderTeam(uid, weeklyPoints(scores));
-                const toMap = (list) => Object.fromEntries(weeklyPoints(list).map((r) => [r.uid, r.points]));
-                const all = toMap(scores);
-                const same = level ? toMap(scores.filter((s) => s.level === level)) : {};
-                const rankOf = (map) => {
-                    const mine = map[uid] || 0;
-                    const players = Object.values(map).filter((p) => p > 0);
-                    return { mine, total: players.length, rank: 1 + players.filter((p) => p > mine).length };
-                };
-                const g = rankOf(all);
-                const box = $('weekRank');
-                if (g.mine > 0) {
-                    // Lencana lingkaran: makin dekat ke juara 1, makin penuh
-                    const ring = (r, label) => {
-                        const fill = r.total <= 1 ? 100 : Math.max(6, Math.round(((r.total - r.rank) / (r.total - 1)) * 100));
-                        return `<div class="cell"><div class="ring" style="--p:${fill}%"><div><b>#${r.rank}</b><small>dari ${r.total}</small></div></div><span>${label}</span></div>`;
-                    };
-                    box.innerHTML = `${ring(g, 'Semua jenjang')}${level ? ring(rankOf(same), `Jenjang ${escapeHtml(levelLabel(level))}`) : ''}
-                        <div class="cell num"><b>${g.mine}</b><span>Poin</span></div>
-                        <span class="go">${CHEV}</span>`;
-                    box.classList.toggle('two', !!level);
-                } else {
-                    box.classList.add('empty');
-                    box.innerHTML = `<div class="txt"><small class="kicker">Peringkat minggu ini</small><b class="pts">Belum ada poin</b><small class="hint">Mainkan paket soal dari guru untuk masuk peringkat.</small></div><span class="go">${CHEV}</span>`;
-                }
+                scores = snap.docs.map((d) => d.data());
+                rows = weeklyPoints(scores);
+            } catch (e) {
+                console.warn("Gagal memuat skor minggu ini:", e);
+            }
+            renderHome(uid, rows);
+            renderTeam(uid, rows);
+            loadMissions(uid, data, scores);
+        }
+
+        // ---------- Kata hari ini (balon bicara hewan) ----------
+        let wordPool = [];
+        let wordIdx = 0;
+        async function loadWords() {
+            try {
+                const res = await window.loadQuestionPacks('kosakata');
+                if (res.status !== 'ok') return;
+                wordPool = dailyWords(res.packs, dayKeyFor(), res.level).pool;
+                // Kata pertama berganti tiap hari (sama untuk hari yang sama)
+                const d = Number(dayKeyFor().replace(/-/g, ''));
+                wordIdx = wordPool.length ? (d * 7919) % wordPool.length : 0;
+            } catch { /* abaikan */ }
+        }
+        const wordsReady = loadWords();
+        function bubbleHtml(first) {
+            if (!myPet) return 'Halo! Pilih aku jadi teman belajarmu.';
+            if (!wordPool.length) return `Halo! Aku <b>${escapeHtml(myPet.name)}</b>. Ayo main game hari ini!`;
+            const w = wordPool[wordIdx % wordPool.length];
+            return `${first ? 'Kata hari ini' : 'Kata lain'}: <b>${escapeHtml(w.q)}</b> artinya <b>${escapeHtml(w.a)}</b>.${first ? ' Ketuk aku untuk kata lain!' : ''}`;
+        }
+
+        // Latar barang Toko sebagai pemandangan penuh (tanpa potongan lingkaran), menempel ke bawah
+        const sceneSvg = (id) => itemSvg(id, 400)
+            .replace(/clip-path="url\(#[^)]*\)"/g, '')
+            .replace('<svg ', '<svg preserveAspectRatio="xMidYMax slice" ');
+
+        // ---------- Rumah hewan: latar milik siswa, hewan besar, koin, tier, XP ----------
+        // XP = semua poin mingguan sepanjang masa (lihat tiers.js)
+        async function renderHome(uid, current) {
+            try {
+                const [weeks] = await Promise.all([loadHistory(), wordsReady]);
+                const xp = xpByUser(weeks, current)[uid] || 0;
+                const coins = Math.max(0, coinsEarned(weeks, current, uid) - myItems.reduce((s, id) => s + (itemById(id)?.price || 0), 0));
+                const t = tierFor(xp);
+                // Naik tier sejak terakhir membuka Beranda? (disimpan di browser)
+                const KEY = `ec-tier-${uid}`;
+                let seen = null;
+                try { seen = localStorage.getItem(KEY); localStorage.setItem(KEY, String(t.index)); } catch { /* abaikan */ }
+                const up = seen !== null && t.index > Number(seen);
+                const stage = stageForTier(t.index);
+                const sp = myPet ? speciesOf(myPet.species) : null;
+                const grow = nextStageTier(t.index);
+                const nextText = !t.next ? 'Tier tertinggi. Luar biasa!'
+                    : myPet && grow === t.next.index ? `${t.need.toLocaleString('id-ID')} XP lagi ${stage === 0 ? '<b>menetas</b>' : 'jadi <b>' + STAGES[stage + 1] + '</b>'}`
+                    : `${t.need.toLocaleString('id-ID')} XP lagi ke <b>${escapeHtml(t.next.label)}</b>`;
+                const wear = myPet ? { ...myEquipped } : {};
+                const bg = wear.bg;
+                delete wear.bg;
+                const box = $('homeCard');
+                box.innerHTML = `
+                    ${bg ? `<div class="scene" aria-hidden="true">${sceneSvg(bg)}</div>` : ''}
+                    <div class="bubble" id="bubble" aria-live="polite">${bubbleHtml(true)}</div>
+                    <div class="home-chips">
+                        ${myPet ? `<a class="hc" href="toko.html" aria-label="Toko, ${coins} koin">${COIN_ICON}<span>${coins.toLocaleString('id-ID')}</span></a>` : ''}
+                        <span class="hc">${tierBadge(t, 20)}<span>${escapeHtml(t.label)}</span>${up ? '<span class="up">Naik!</span>' : ''}</span>
+                    </div>
+                    <button type="button" class="pet-stage" id="petBtn" aria-label="${myPet ? 'Sapa ' + escapeHtml(myPet.name) : 'Pilih hewan'}">${petSvg(myPet?.species || 'kucing', myPet ? stage : 0, 170, 'pet-svg', wear)}</button>
+                    ${myPet ? '' : '<button type="button" class="btn pick" id="petPick">Pilih hewan</button>'}
+                    <div class="home-foot">
+                        <div class="r1"><span class="nm">${myPet ? escapeHtml(myPet.name) : 'Telur misterius'}<small>${myPet ? STAGES[stage] : ''}</small></span><span class="nx">${nextText}</span></div>
+                        <div class="xpbar"><i style="width:${Math.max(2, Math.round(t.progress * 100))}%;background:linear-gradient(90deg, ${t.light}, ${t.color})"></i></div>
+                        <div class="links"><button type="button" id="ladderBtn" aria-expanded="false">${xp.toLocaleString('id-ID')} XP · Semua tier</button>${myPet ? '<button type="button" id="petEdit">Ubah hewan</button>' : ''}</div>
+                    </div>`;
+                const ladder = $('ladderCard');
+                ladder.innerHTML = `<div class="ladder">
+                        ${myPet ? `<div class="pet-stages">${[1, 2, 3, 4, 5].map((st) => `<div class="${st > stage ? 'locked' : ''}${st === stage ? ' cur' : ''}">${petSvg(myPet.species, st > stage ? 0 : st, 48)}<span>${STAGES[st]}</span></div>`).join('')}</div>` : ''}
+                        ${TIERS.slice().reverse().map((x) => `<div class="lr${x.index === t.index ? ' cur' : ''}${x.index > t.index ? ' locked' : ''}">${tierBadge(x, 26)}<span>${escapeHtml(x.label)}</span><span>${x.xp.toLocaleString('id-ID')} XP</span></div>`).join('')}
+                        <p>1 poin dari paket soal guru = 1 XP (hasil terbaik per paket tiap minggu, selama 2 minggu pertama kamu memainkan paket itu; poin per jawaban benar = poin level paket × 2 untuk game menulis, × 1 untuk game memilih). XP tidak berkurang, jadi tier tidak pernah turun.</p>
+                    </div>`;
+                $('petBtn').addEventListener('click', () => {
+                    if (!myPet) return openPetPicker();
+                    const b = $('petBtn');
+                    b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop');
+                    // Ketuk hewan: kata lain
+                    if (wordPool.length) {
+                        wordIdx++;
+                        const bub = $('bubble');
+                        bub.innerHTML = bubbleHtml(false);
+                        bub.classList.remove('pop'); void bub.offsetWidth; bub.classList.add('pop');
+                    }
+                });
+                $('petPick')?.addEventListener('click', openPetPicker);
+                $('petEdit')?.addEventListener('click', openPetPicker);
+                tierRender = () => renderHome(uid, current);
+                $('ladderBtn').addEventListener('click', (e) => {
+                    const open = ladder.hidden;
+                    ladder.hidden = !open;
+                    e.currentTarget.setAttribute('aria-expanded', String(open));
+                });
                 box.hidden = false;
             } catch (e) {
-                console.warn("Gagal memuat peringkat:", e);
+                console.warn('Gagal memuat rumah hewan:', e);
             }
         }
 
-        // Tantangan Harian: sudah/belum dikerjakan hari ini + rangkaian hari
-        async function loadDaily() {
-            const { today, streak } = await window.loadDailyStatus();
-            if (!today) {
-                // Sembunyikan jika jenjang ini belum punya cukup kata kosakata
-                const res = await window.loadQuestionPacks('kosakata');
-                if (res.status !== 'ok' || dailyWords(res.packs, dayKeyFor(), res.level).pool.length < DAILY_MIN_POOL) return;
+        // ---------- Misi hari ini ----------
+        const CHECK_ON = '<svg class="ck" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#2f9a68"/><path d="M7.5 13.5l4 4 7-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+        const CHECK_OFF = '<svg class="ck" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="var(--line-strong)" stroke-width="2.5" stroke-dasharray="3 3"/></svg>';
+        async function loadMissions(uid, data, weekScores) {
+            try {
+                const today = dayKeyFor();
+                const [daily, res, best, practice] = await Promise.all([
+                    window.loadDailyStatus(), window.loadQuestionPacks(), window.loadWeekPackPoints(), window.loadPracticePackIds(),
+                ]);
+                // 1) Tantangan Harian
+                const dailyDone = !!daily.today;
+                // 2) Paket berpoin yang dimainkan hari ini (skor berpoin, milik sendiri, tanggal hari ini)
+                const packToday = weekScores.some((s) => s.userId === uid && s.packId && scorePoints(s) > 0
+                    && s.timestamp?.toDate && dayKeyFor(s.timestamp.toDate()) === today);
+                const packs = res.status === 'ok' ? res.packs.filter((p) => !practice.has(p.id)) : [];
+                const open = packs.filter((p) => Math.min(best.get(p.id) || 0, packMaxPoints(p)) < packMaxPoints(p)).length;
+                // 3) Lulus titik petualangan hari ini (users.advDay + cadangan HP)
+                let localDay = null;
+                try { localDay = JSON.parse(localStorage.getItem(`ec-adv-day-${uid}`)); } catch { /* abaikan */ }
+                const advDone = data.advDay === today || localDay === today;
+                let advWhere = 'Mulai dari Peta Pantai';
+                const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+                const prog = Object.fromEntries(ADVENTURE_MAPS.map((m) => {
+                    const r = adventureProgress(data.adventure?.[m.key], m), l = adventureProgress(read(`ec-adv-${uid}-${m.key}`), m);
+                    return [m.key, adventureProgress(r.map((n, i) => Math.max(n, l[i])), m)];
+                }));
+                const cur = ADVENTURE_MAPS.find((m) => !(prog[m.key][m.stops] > 0));
+                if (cur && prog[cur.key].some((n) => n > 0) || cur && cur !== ADVENTURE_MAPS[0]) {
+                    const i = prog[cur.key].findIndex((n) => !n);
+                    advWhere = `Peta ${cur.name} · ${i === cur.stops ? 'Bos' : `Titik ${i + 1}`}`;
+                } else if (!cur) advWhere = 'Kumpulkan bintang di peta mana pun';
+
+                const items = [
+                    { done: dailyDone, title: 'Tantangan Harian', sub: dailyDone ? `${daily.today.correct}/${daily.today.total} benar` : '10 kata menunggu', href: 'harian.html', go: 'Main' },
+                    { done: packToday, title: 'Mainkan 1 paket berpoin', sub: packToday ? 'Poin hari ini sudah masuk' : open ? `${open} paket masih berpoin` : 'Semua paket poin penuh, tunggu paket baru', href: 'gamelist.html', go: open ? 'Main' : '' },
+                    { done: advDone, title: 'Lulus 1 titik petualangan', sub: advDone ? 'Hebat, petualangan hari ini selesai' : advWhere, href: 'petualangan.html', go: 'Jelajah' },
+                ];
+                const n = items.filter((x) => x.done).length;
+                const name = myPet ? escapeHtml(myPet.name) : 'Hewanmu';
+                $('missionCard').innerHTML = `<h3>Misi hari ini</h3>
+                    <div class="sub">${n === items.length ? `Semua selesai! ${name} senang sekali.` : `Selesaikan semua, ${name} senang!`}</div>
+                    <div class="mis">${items.map((x) => `<a class="mi${x.done ? ' done' : ''}" href="${x.href}">${x.done ? CHECK_ON : CHECK_OFF}<span class="tx"><b>${x.title}</b><small>${x.sub}</small></span>${!x.done && x.go ? `<span class="go">${x.go}</span>` : ''}</a>`).join('')}</div>
+                    <div class="mis-foot"><span>${n === items.length ? '<b>3 dari 3 selesai</b>' : `${n} dari 3 selesai`}</span><span>Misi baru besok</span></div>`;
+                $('missionCard').hidden = false;
+            } catch (e) {
+                console.warn('Gagal memuat misi:', e);
             }
-            const box = $('dailyCard');
-            const each = scorePoints({ correct: 1, gameId: 'harian', week: weekKeyFor() });
-            box.classList.toggle('todo', !today);
-            box.innerHTML = `<div><small class="kicker">Tantangan harian</small>
-                    <b>${today ? `Selesai: ${today.correct}/${today.total} benar` : '10 kata hari ini menunggumu'}</b>
-                    <small class="hint">${today
-                        ? `${streak > 1 ? `Rangkaian ${streak} hari. ` : ''}Tantangan baru besok.`
-                        : streak ? `Rangkaian ${streak} hari, jangan sampai putus. ${each} poin per jawaban benar.`
-                        : `Sekali sehari, ${each} poin per jawaban benar.`}</small></div>
-                <span class="go">${CHEV}</span>`;
-            box.hidden = false;
         }
 
         // Tantangan Bersama: poin semua siswa selama Musim Liburan (TEAM di ec-common.js).
@@ -391,90 +533,6 @@
                         : 'Barang edisi liburan sudah ada di Toko. Poin Musim Liburan mulai Senin 7 Des.'}</small></div>
                 <span class="go">${CHEV}</span>`;
             $('eventStrip').hidden = false;
-        }
-
-        // Paket minggu ini: berapa paket yang sudah poin penuh, sisa poin yang bisa didapat
-        async function loadPackWeek() {
-            const [res, best, practice] = await Promise.all([window.loadQuestionPacks(), window.loadWeekPackPoints(), window.loadPracticePackIds()]);
-            // Paket latihan (lewat 2 minggu) tidak dihitung: poinnya sudah habis
-            const packs = res.status === 'ok' ? res.packs.filter((p) => !practice.has(p.id)) : [];
-            if (!packs.length) return;
-            let full = 0, left = 0;
-            packs.forEach((p) => {
-                const max = packMaxPoints(p), got = Math.min(best.get(p.id) || 0, max);
-                if (got >= max) full++;
-                left += max - got;
-            });
-            const n = packs.length;
-            const box = $('packWeek');
-            box.innerHTML = `<div><small class="kicker">Paket minggu ini</small>
-                    <b>${full ? `Poin penuh ${full} dari ${n} paket` : `Belum ada paket dengan poin penuh (0 dari ${n})`}</b>
-                    <div class="bar"><span style="width:${Math.round((full / n) * 100)}%"></span></div>
-                    <small class="hint">${full === n
-                        ? 'Semua paket sudah poin penuh. Tunggu paket baru.'
-                        : `Masih bisa tambah ${left} poin.`}</small></div>
-                <span class="go">${CHEV}</span>`;
-            box.hidden = false;
-        }
-
-        // Tier: XP = semua poin mingguan sepanjang masa (lihat tiers.js)
-        async function renderTier(uid, current) {
-            try {
-                const weeks = await loadHistory();
-                const xp = xpByUser(weeks, current)[uid] || 0;
-                const coins = Math.max(0, coinsEarned(weeks, current, uid) - myItems.reduce((s, id) => s + (itemById(id)?.price || 0), 0));
-                const t = tierFor(xp);
-                // Naik tier sejak terakhir membuka Beranda? (disimpan di browser)
-                const KEY = `ec-tier-${uid}`;
-                let seen = null;
-                try { seen = localStorage.getItem(KEY); localStorage.setItem(KEY, String(t.index)); } catch { /* abaikan */ }
-                const up = seen !== null && t.index > Number(seen);
-                const box = $('tierCard');
-                const stage = stageForTier(t.index);
-                const sp = myPet ? speciesOf(myPet.species) : null;
-                const grow = nextStageTier(t.index);
-                const nextText = !t.next ? 'Tier tertinggi. Luar biasa!'
-                    : myPet && grow === t.next.index ? `${t.need.toLocaleString('id-ID')} XP lagi, <b>${escapeHtml(myPet.name)}</b> ${stage === 0 ? 'menetas' : 'tumbuh jadi ' + STAGES[stage + 1]}`
-                    : `${t.need.toLocaleString('id-ID')} XP lagi ke <b>${escapeHtml(t.next.label)}</b>`;
-                box.innerHTML = `
-                    <div class="pet-row">
-                        <button type="button" class="pet-stage" id="petBtn" aria-label="${myPet ? 'Sapa ' + escapeHtml(myPet.name) : 'Pilih hewan'}">${petSvg(myPet?.species || 'kucing', myPet ? stage : 0, 112, 'pet-svg', myPet ? myEquipped : {})}</button>
-                        <div class="pet-info">${myPet
-                            ? `<b class="pet-name">${escapeHtml(myPet.name)}</b><span class="pet-sub">${escapeHtml(sp.name)} · ${STAGES[stage]}</span>`
-                            : `<b class="pet-name">Telur misterius</b><span class="pet-sub">Pilih hewan peliharaanmu. Ia akan tumbuh setiap kamu naik tier.</span><button type="button" class="btn" id="petPick" style="margin-top:10px;height:40px">Pilih hewan</button>`}
-                            <div class="chips">
-                                <span class="chip">${tierBadge(t, 22)}<span>${escapeHtml(t.label)}</span>${up ? '<span class="up">Naik!</span>' : ''}</span>
-                                ${myPet ? `<a class="chip shop" href="toko.html" aria-label="Toko, ${coins} koin">${COIN_ICON}<span>${coins.toLocaleString('id-ID')}</span><b>Toko</b></a>` : ''}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="xp-row"><b>${xp.toLocaleString('id-ID')} XP</b><button type="button" id="ladderBtn" aria-expanded="false">Semua tier</button></div>
-                    <div class="tier-bar"><i style="width:${Math.max(2, Math.round(t.progress * 100))}%;background:linear-gradient(90deg, ${t.light}, ${t.color})"></i></div>
-                    <div class="tier-next"><span>${nextText}</span></div>
-                    <div class="ladder" id="ladder" hidden>
-                        ${myPet ? `<div class="pet-stages">${[1, 2, 3, 4, 5].map((st) => `<div class="${st > stage ? 'locked' : ''}${st === stage ? ' cur' : ''}">${petSvg(myPet.species, st > stage ? 0 : st, 48)}<span>${STAGES[st]}</span></div>`).join('')}</div>
-                        <button type="button" class="link" id="petEdit">Ubah hewan atau nama</button>` : ''}
-                        ${TIERS.slice().reverse().map((x) => `<div class="lr${x.index === t.index ? ' cur' : ''}${x.index > t.index ? ' locked' : ''}">${tierBadge(x, 26)}<span>${escapeHtml(x.label)}</span><span>${x.xp.toLocaleString('id-ID')} XP</span></div>`).join('')}
-                        <p>1 poin dari paket soal guru = 1 XP (hasil terbaik per paket tiap minggu, selama 2 minggu pertama kamu memainkan paket itu; poin per jawaban benar = poin level paket × 2 untuk game menulis, × 1 untuk game memilih). XP tidak berkurang, jadi tier tidak pernah turun.</p>
-                    </div>`;
-                $('petBtn').addEventListener('click', () => {
-                    if (!myPet) return openPetPicker();
-                    const b = $('petBtn');
-                    b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop');
-                });
-                $('petPick')?.addEventListener('click', openPetPicker);
-                $('petEdit')?.addEventListener('click', openPetPicker);
-                tierRender = () => renderTier(uid, current);
-                $('ladderBtn').addEventListener('click', (e) => {
-                    const open = $('ladder').hidden;
-                    $('ladder').hidden = !open;
-                    e.target.setAttribute('aria-expanded', String(open));
-                    e.target.textContent = open ? 'Tutup' : 'Semua tier';
-                });
-                box.hidden = false;
-            } catch (e) {
-                console.warn('Gagal memuat tier:', e);
-            }
         }
 
         // Pilih / ubah hewan peliharaan (disimpan di users/{uid}.pet)
@@ -591,6 +649,6 @@
         }
     </script>
     <!-- Dekorasi musiman (lampu header; salju/kembang api hanya di Beranda) -->
-    <script type="module" src="dekorasi.js?v=2026-12-04-9"></script>
+    <script type="module" src="dekorasi.js?v=2026-12-04-13"></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <title>Petualangan - ExtraCourse</title>
-    <link rel="stylesheet" href="game-ui.css?v=2026-12-04-9">
+    <link rel="stylesheet" href="game-ui.css?v=2026-12-04-13">
     <style>
         /* ===== Peta ===== */
         .adv-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -121,16 +121,16 @@
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
         import { getFirestore, doc, getDoc, updateDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
-        import "./game-scores.js?v=2026-12-04-9";
-        import { isAnswerCorrect, normalizeAnswer, shuffled } from "./word-source.js?v=2026-12-04-9";
-        import { choicesFor } from "./daily.js?v=2026-12-04-9";
+        import "./game-scores.js?v=2026-12-04-13";
+        import { isAnswerCorrect, normalizeAnswer, shuffled } from "./word-source.js?v=2026-12-04-13";
+        import { choicesFor } from "./daily.js?v=2026-12-04-13";
         import {
             firebaseConfig, ADMIN_EMAIL, escapeHtml, ADVENTURE_MAPS, ADVENTURE_STOP_SIZE, ADVENTURE_BOSS_SIZE,
-            ADVENTURE_BOSS_LIVES, stopStars, bossStars, adventureProgress
-        } from "./ec-common.js?v=2026-12-04-9";
-        import { loadHistory } from "./weekly-results.js?v=2026-12-04-9";
-        import { tierFor, xpByUser } from "./tiers.js?v=2026-12-04-9";
-        import { petSvg, stageForTier, itemById, itemSvg } from "./pets.js?v=2026-12-04-9";
+            ADVENTURE_BOSS_LIVES, stopStars, bossStars, adventureProgress, dayKeyFor
+        } from "./ec-common.js?v=2026-12-04-13";
+        import { loadHistory } from "./weekly-results.js?v=2026-12-04-13";
+        import { tierFor, xpByUser } from "./tiers.js?v=2026-12-04-13";
+        import { petSvg, stageForTier, itemById, itemSvg } from "./pets.js?v=2026-12-04-13";
 
         const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -146,7 +146,7 @@
         };
 
         const st = {
-            uid: null, teacher: false, pet: null, stage: 0, wear: {}, items: [],
+            uid: null, teacher: false, pet: null, stage: 0, wear: {}, items: [], advDay: null,
             progress: {}, mi: 0, pools: {}, packs: [],
             stop: 0, quiz: [], answers: [], lives: 0, index: 0, waiting: false, answeredAt: 0,
         };
@@ -480,12 +480,18 @@
             $("retryBtn").textContent = got ? "Ulangi" : "Coba lagi";
             $("doneSave").textContent = "";
             show("done");
+            // Misi hari ini (Beranda): catat tanggal lulus titik/bos, sekali per hari
+            const today = dayKeyFor();
+            const markDay = got > 0 && !st.teacher && st.advDay !== today;
+            if (markDay) { st.advDay = today; store.set(`ec-adv-day-${st.uid}`, today); }
             if (got > before || newPrize) {
                 stars()[st.stop] = Math.max(got, before);
                 st.progress[m.key] = adventureProgress(stars(), m);
                 $("doneSave").textContent = st.teacher ? "Mode coba guru: progres tidak disimpan." : "Menyimpan progres...";
                 const ok = await saveProgress(m);
                 if (!st.teacher) $("doneSave").textContent = ok ? "Progres tersimpan." : "Progres tersimpan di HP ini dan akan dikirim lagi saat online.";
+            } else if (markDay) {
+                updateDoc(doc(db, "users", st.uid), { advDay: today }).catch((e) => console.warn("Gagal mencatat hari petualangan:", e));
             }
         }
 
@@ -495,6 +501,7 @@
             const list = st.progress[m.key];
             store.set(localKey(m.key), list);
             const data = { [`adventure.${m.key}`]: list };
+            if (st.advDay) data.advDay = st.advDay;
             const claim = list[m.stops] > 0 && m.prize && !st.items.includes(m.prize);
             if (claim) data.items = arrayUnion(m.prize);
             try {
@@ -524,6 +531,7 @@
                 st.pet = d.pet || null;
                 st.wear = d.equipped || {};
                 st.items = Array.isArray(d.items) ? [...d.items] : [];
+                st.advDay = d.advDay || null;
                 st.packs = res.packs;
                 if (wordPool(ADVENTURE_MAPS[0]).length < 4) return message("Petualangan belum tersedia: belum ada cukup paket kosakata untuk jenjangmu.");
                 // Progres tiap peta: Firestore + cadangan HP (ambil bintang tertinggi);
@@ -585,6 +593,6 @@
         });
     </script>
     <!-- Dekorasi musiman (lampu header) -->
-    <script type="module" src="dekorasi.js?v=2026-12-04-9"></script>
+    <script type="module" src="dekorasi.js?v=2026-12-04-13"></script>
 </body>
 </html>

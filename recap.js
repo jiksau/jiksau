@@ -2,7 +2,7 @@
 //  recap.js - Rekap minggu lalu di Beranda (sekali tiap minggu)
 // ---------------------------------------------------------------------
 //  Cara pakai (user-dashboard.html, setelah announcements.js):
-//      <script type="module" src="recap.js?v=2026-12-04-9"></script>
+//      <script type="module" src="recap.js?v=2026-12-04-13"></script>
 //
 //  Saat siswa pertama kali membuka Beranda di minggu baru, muncul jendela:
 //  juara minggu lalu (Semua Jenjang + juara jenjang siswa), peringkat &
@@ -20,16 +20,18 @@ import {
     firebaseConfig, ADMIN_EMAIL, escapeHtml, levelLabel, shortName, levelRanking,
     weekKeyFor, previousWeekKey, weekEndMs, weekRangeLabel, FIRST_WEEK,
     seasonKeyFor, seasonName, seasonRanking, weekBonus, isHolidaySeason, isHolidayTime
-} from "./ec-common.js?v=2026-12-04-9";
-import { getWeekResult, loadSeasonWeeks, loadHistory } from "./weekly-results.js?v=2026-12-04-9";
-import { tierFor, xpByUser, tierBadge } from "./tiers.js?v=2026-12-04-9";
-import { petSvg, stageForTier, STAGES } from "./pets.js?v=2026-12-04-9";
+} from "./ec-common.js?v=2026-12-04-13";
+import { getWeekResult, loadSeasonWeeks, loadHistory } from "./weekly-results.js?v=2026-12-04-13";
+import { tierFor, xpByUser, tierBadge } from "./tiers.js?v=2026-12-04-13";
+import { petSvg, stageForTier, STAGES } from "./pets.js?v=2026-12-04-13";
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
-const MEDAL = { 1: "🥇", 2: "🥈", 3: "🥉" };
+// Medali gambar (sama dengan papan peringkat), bukan emoji
+const MEDAL_C = { 1: ["#f6cf4a", "#b7791f"], 2: ["#dfe5e2", "#8f9a94"], 3: ["#eab08a", "#a8602c"] };
+const MEDAL = Object.fromEntries([1, 2, 3].map((r) => [r, `<svg width="18" height="22" viewBox="0 0 20 24" aria-label="Peringkat ${r}"><path d="M5 0h4l3 8H8z" fill="#3f6fd8"/><path d="M15 0h-4L8 8h4z" fill="#d94848"/><circle cx="10" cy="15" r="7.5" fill="${MEDAL_C[r][0]}" stroke="${MEDAL_C[r][1]}" stroke-width="1.5"/><text x="10" y="18.6" text-anchor="middle" font-size="9.5" font-weight="800" fill="${MEDAL_C[r][1]}" font-family="inherit">${r}</text></svg>`]));
 const NAME = (r) => shortName(r.name).toUpperCase();
 
 const CSS = `
@@ -72,7 +74,7 @@ const CSS = `
 .ec-recap .sec { margin: 18px 0 6px; font-size: 12.5px; font-weight: 600; color: var(--muted, #66706b); }
 .ec-recap .row { display: grid; grid-template-columns: 26px 1fr auto; gap: 6px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line, #e2e7e4); }
 .ec-recap .row:first-of-type { border-top: 0; }
-.ec-recap .row .m { font-size: 18px; line-height: 1; }
+.ec-recap .row .m { font-size: 18px; line-height: 0; }
 .ec-recap .row .n { font-weight: 700; letter-spacing: .02em; overflow-wrap: anywhere; min-width: 0; }
 .ec-recap .row .n small { font-weight: 600; font-size: 11.5px; color: var(--muted, #66706b); letter-spacing: 0; margin-left: 6px; }
 .ec-recap .row .p { font-size: 13px; color: var(--muted, #66706b); white-space: nowrap; font-variant-numeric: tabular-nums; }

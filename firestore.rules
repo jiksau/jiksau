@@ -187,13 +187,14 @@ service cloud.firestore {
       // Siswa hanya boleh memperbarui waktu masuk terakhir, waktu terakhir
       // menekan "Mengerti" di pengumuman (announceSeenAt, harus waktu
       // sekarang), hewan peliharaannya (pet: jenis + nama), barang toko, dan
-      // progres Peta Petualangan (adventure).
+      // progres Peta Petualangan (adventure) + tanggal terakhir lulus titik
+      // (advDay "YYYY-MM-DD", untuk Misi hari ini di Beranda).
       // Nama, jenjang, peran (role), dan status aktif hanya bisa diubah admin.
       // Guru hanya boleh memperbarui waktu masuk terakhir (tanpa hewan/toko).
       allow update: if isAdmin()
         || (isOwner(uid)
             && request.resource.data.diff(resource.data).affectedKeys()
-                 .hasOnly(['lastLoginAt', 'announceSeenAt', 'pet', 'items', 'equipped', 'adventure'])
+                 .hasOnly(['lastLoginAt', 'announceSeenAt', 'pet', 'items', 'equipped', 'adventure', 'advDay'])
             && (resource.data.get('role', 'Student') != 'Guru'
                 || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLoginAt']))
             && (!('announceSeenAt' in request.resource.data.diff(resource.data).affectedKeys())
@@ -202,7 +203,10 @@ service cloud.firestore {
                 || isValidPet(request.resource.data.pet))
             && isValidShop(request.resource.data)
             && isValidNewItems(request.resource.data, resource.data)
-            && isValidAdventure(request.resource.data));
+            && isValidAdventure(request.resource.data)
+            && (!('advDay' in request.resource.data)
+                || (request.resource.data.advDay is string
+                    && request.resource.data.advDay.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))));
 
       allow delete: if isAdmin();
     }
