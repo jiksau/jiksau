@@ -7,7 +7,7 @@
 //  Ubah batas XP di TIERS bila terlalu cepat/lambat.
 // =====================================================================
 
-import { escapeHtml, weekBonus } from "./ec-common.js?v=2026-12-04-13";
+import { escapeHtml, weekBonus } from "./ec-common.js?v=2026-12-04-16";
 
 // Kelompok tier: warna lencana tetap sama di mode terang & gelap
 export const TIER_GROUPS = [
