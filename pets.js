@@ -15,6 +15,14 @@ export const PET_SPECIES = [
     { key: "naga", name: "Naga", body: "#78c98a", dark: "#3f9a5c", belly: "#e8f4c4", accent: "#4fb0a6" },
 ];
 export const PET_NAME_MAX = 16;
+// Ganti jenis hewan (setelah pertama memilih) = PET_CHANGE_PRICE koin, dicatat
+// di users.petChanges (jumlah ganti). Ganti nama gratis, maks. sekali per
+// PET_RENAME_DAYS hari (users.petRenamedAt). Dicek juga firestore.rules.
+export const PET_CHANGE_PRICE = 150;
+export const PET_RENAME_DAYS = 7;
+// Koin terpakai = harga barang dimiliki + biaya ganti jenis hewan
+export const spentCoins = (items, petChanges = 0) =>
+    (items || []).reduce((s, id) => s + (itemById(id)?.price || 0), 0) + (Number(petChanges) || 0) * PET_CHANGE_PRICE;
 
 export const STAGES = ["Telur", "Bayi", "Anak", "Remaja", "Dewasa", "Legenda"];
 

@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <title>Beranda - ExtraCourse</title>
-    <link rel="stylesheet" href="game-ui.css?v=2026-12-04-16">
+    <link rel="stylesheet" href="game-ui.css?v=2026-12-04-17">
     <style>
         body { visibility: hidden; } /* tampil setelah status login diketahui */
 
@@ -233,20 +233,20 @@
         <a href="leaderboard.html"><svg class="ico" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg>Peringkat</a>
     </div></nav>
 
-    <script type="module" src="notifications.js?v=2026-12-04-16"></script>
-    <script type="module" src="announcements.js?v=2026-12-04-16"></script>
-    <script type="module" src="recap.js?v=2026-12-04-16"></script>
+    <script type="module" src="notifications.js?v=2026-12-04-17"></script>
+    <script type="module" src="announcements.js?v=2026-12-04-17"></script>
+    <script type="module" src="recap.js?v=2026-12-04-17"></script>
 
     <script type="module">
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
         import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
         import { getFirestore, setDoc, doc, getDoc, getDocs, collection, query, where, onSnapshot, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
-        import "./game-scores.js?v=2026-12-04-16"; // window.loadQuestionPacks & loadWeekPackPoints
-        import { firebaseConfig, ADMIN_EMAIL, levelLabel, usernameFromEmail, escapeHtml, weekKeyFor, weeklyPoints, packMaxPoints, scorePoints, dayKeyFor, HOLIDAY, isHolidayTime, TEAM, teamProgress, ADVENTURE_MAPS, adventureProgress } from "./ec-common.js?v=2026-12-04-16";
-        import { dailyWords, DAILY_MIN_POOL } from "./daily.js?v=2026-12-04-16";
-        import { loadHistory, loadTeamWeeks } from "./weekly-results.js?v=2026-12-04-16";
-        import { TIERS, tierFor, xpByUser, tierBadge, coinsEarned, COIN_ICON } from "./tiers.js?v=2026-12-04-16";
-        import { PET_SPECIES, PET_NAME_MAX, STAGES, stageForTier, nextStageTier, petSvg, speciesOf, itemById, itemSvg, publicPet } from "./pets.js?v=2026-12-04-16";
+        import "./game-scores.js?v=2026-12-04-17"; // window.loadQuestionPacks & loadWeekPackPoints
+        import { firebaseConfig, ADMIN_EMAIL, levelLabel, usernameFromEmail, escapeHtml, weekKeyFor, weeklyPoints, packMaxPoints, scorePoints, dayKeyFor, HOLIDAY, isHolidayTime, TEAM, teamProgress, ADVENTURE_MAPS, adventureProgress } from "./ec-common.js?v=2026-12-04-17";
+        import { dailyWords, DAILY_MIN_POOL } from "./daily.js?v=2026-12-04-17";
+        import { loadHistory, loadTeamWeeks } from "./weekly-results.js?v=2026-12-04-17";
+        import { TIERS, tierFor, xpByUser, tierBadge, coinsEarned, COIN_ICON } from "./tiers.js?v=2026-12-04-17";
+        import { PET_SPECIES, PET_NAME_MAX, STAGES, stageForTier, nextStageTier, petSvg, speciesOf, itemById, itemSvg, publicPet, spentCoins, PET_CHANGE_PRICE, PET_RENAME_DAYS } from "./pets.js?v=2026-12-04-17";
         // Salin hewan ke pets/{uid} (dibaca papan peringkat) jika belum sama
         async function syncPublicPet() {
             const pub = publicPet(myPet, myEquipped);
@@ -257,7 +257,7 @@
                 await setDoc(doc(db, 'pets', myUid), pub);
             } catch (e) { console.warn('Gagal menyalin hewan:', e); }
         }
-        let myPet = null, myUid = null, tierRender = null, myItems = [], myEquipped = {};
+        let myPet = null, myUid = null, tierRender = null, myItems = [], myEquipped = {}, myPetChanges = 0, myRenamedAt = null, myCoins = 0;
 
         const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -293,6 +293,8 @@
                     myPet = data.pet || null;
                     myItems = Array.isArray(data.items) ? data.items : [];
                     myEquipped = data.equipped || {};
+                    myPetChanges = Number(data.petChanges) || 0;
+                    myRenamedAt = data.petRenamedAt?.toMillis?.() ?? null;
                     syncPublicPet();
                     myUid = user.uid;
                     $('userName').textContent = data.name || '-';
@@ -393,7 +395,8 @@
             try {
                 const [weeks] = await Promise.all([loadHistory(), wordsReady]);
                 const xp = xpByUser(weeks, current)[uid] || 0;
-                const coins = Math.max(0, coinsEarned(weeks, current, uid) - myItems.reduce((s, id) => s + (itemById(id)?.price || 0), 0));
+                const coins = Math.max(0, coinsEarned(weeks, current, uid) - spentCoins(myItems, myPetChanges));
+                myCoins = coins;
                 const t = tierFor(xp);
                 // Naik tier sejak terakhir membuka Beranda? (disimpan di browser)
                 const KEY = `ec-tier-${uid}`;
@@ -539,14 +542,20 @@
             $('eventStrip').hidden = false;
         }
 
-        // Pilih / ubah hewan peliharaan (disimpan di users/{uid}.pet)
+        // Pilih / ubah hewan peliharaan (users/{uid}.pet). Pilihan pertama gratis.
+        // Setelah itu: ganti nama gratis maks. sekali per PET_RENAME_DAYS hari,
+        // ganti jenis = PET_CHANGE_PRICE koin (users.petChanges +1). Dicek juga firestore.rules.
         function openPetPicker() {
+            const first = !myPet;
             let chosen = myPet?.species || PET_SPECIES[0].key;
+            const DAY = 86400000;
+            const renameWait = !first && myRenamedAt ? Math.max(0, Math.ceil((myRenamedAt + PET_RENAME_DAYS * DAY - Date.now()) / DAY)) : 0;
             const ov = document.createElement('div');
             ov.className = 'pet-overlay';
             ov.innerHTML = `<div class="pet-dialog" role="dialog" aria-modal="true" aria-labelledby="petTitle">
-                <h3 id="petTitle">${myPet ? 'Ubah hewan peliharaan' : 'Pilih hewan peliharaan'}</h3>
-                <p>Hewanmu menetas lalu tumbuh setiap kamu naik tier.</p>
+                <h3 id="petTitle">${first ? 'Pilih hewan peliharaan' : 'Ubah hewan peliharaan'}</h3>
+                <p>${first ? 'Hewanmu menetas lalu tumbuh setiap kamu naik tier. Pilih baik-baik, ya!'
+                    : `Ganti nama gratis${renameWait ? ` (bisa lagi ${renameWait} hari lagi)` : ', sekali seminggu'}. Ganti jenis hewan ${PET_CHANGE_PRICE} koin (koinmu ${myCoins.toLocaleString('id-ID')}). Wujud dan barangmu tetap.`}</p>
                 <div class="pet-choices">${PET_SPECIES.map((s) => `<button type="button" data-sp="${s.key}" class="${s.key === chosen ? 'on' : ''}">${petSvg(s.key, 1, 76)}<span>${s.name}</span></button>`).join('')}</div>
                 <label for="petName">Nama</label>
                 <input class="input" id="petName" maxlength="${PET_NAME_MAX}" placeholder="Contoh: Mochi" value="${escapeHtml(myPet?.name || '')}">
@@ -555,28 +564,53 @@
             </div>`;
             document.body.appendChild(ov);
             const close = () => ov.remove();
+            const msg = (t) => { ov.querySelector('#petMsg').textContent = t; };
+            // Label tombol Simpan mengikuti perubahan (biaya terlihat sebelum menyimpan)
+            const label = () => {
+                const save = ov.querySelector('#petSave');
+                if (first) { save.textContent = 'Simpan'; return; }
+                save.textContent = chosen !== myPet.species ? `Ganti · ${PET_CHANGE_PRICE} koin` : 'Simpan';
+            };
             ov.querySelectorAll('.pet-choices button').forEach((b) => b.addEventListener('click', () => {
                 chosen = b.dataset.sp;
                 ov.querySelectorAll('.pet-choices button').forEach((x) => x.classList.toggle('on', x === b));
+                msg('');
+                label();
             }));
             ov.querySelector('#petCancel').addEventListener('click', close);
             ov.addEventListener('click', (e) => { if (e.target === ov) close(); });
             ov.querySelector('#petSave').addEventListener('click', async (e) => {
-                const name = ov.querySelector('#petName').value.trim().replace(/\s+/g, ' ');
-                if (!name) { ov.querySelector('#petMsg').textContent = 'Beri nama hewanmu dulu.'; return; }
+                const name = ov.querySelector('#petName').value.trim().replace(/\s+/g, ' ').slice(0, PET_NAME_MAX);
+                if (!name) return msg('Beri nama hewanmu dulu.');
+                const pet = { species: chosen, name };
+                const update = { pet };
+                if (!first) {
+                    const speciesChange = chosen !== myPet.species;
+                    const rename = !speciesChange && name !== myPet.name;
+                    if (!speciesChange && !rename) return close();
+                    if (speciesChange) {
+                        if (myCoins < PET_CHANGE_PRICE) return msg(`Koinmu belum cukup. Butuh ${PET_CHANGE_PRICE} koin untuk ganti jenis hewan.`);
+                        update.petChanges = myPetChanges + 1;
+                    } else {
+                        if (renameWait) return msg(`Nama bisa diganti lagi ${renameWait} hari lagi.`);
+                        update.petRenamedAt = serverTimestamp();
+                    }
+                }
                 e.target.disabled = true;
                 try {
-                    const pet = { species: chosen, name: name.slice(0, PET_NAME_MAX) };
-                    await updateDoc(doc(db, 'users', myUid), { pet });
+                    await updateDoc(doc(db, 'users', myUid), update);
                     myPet = pet;
+                    if (update.petChanges) { myPetChanges = update.petChanges; myCoins -= PET_CHANGE_PRICE; }
+                    if (update.petRenamedAt) myRenamedAt = Date.now();
                     syncPublicPet();
                     close();
                     tierRender?.();
                 } catch (err) {
-                    ov.querySelector('#petMsg').textContent = 'Gagal menyimpan: ' + err.message;
+                    msg('Gagal menyimpan: ' + err.message);
                     e.target.disabled = false;
                 }
             });
+            label();
             ov.querySelector('#petName').focus();
         }
 
@@ -653,6 +687,6 @@
         }
     </script>
     <!-- Dekorasi musiman (lampu header; salju/kembang api hanya di Beranda) -->
-    <script type="module" src="dekorasi.js?v=2026-12-04-16"></script>
+    <script type="module" src="dekorasi.js?v=2026-12-04-17"></script>
 </body>
 </html>
