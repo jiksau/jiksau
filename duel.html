@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <title>Duel - ExtraCourse</title>
-    <link rel="stylesheet" href="game-ui.css?v=2026-12-04-18">
+    <link rel="stylesheet" href="game-ui.css?v=2026-12-04-19">
     <style>
         .duel-hero { position: relative; border-radius: 20px; padding: 16px; color: #fff; overflow: hidden; background: linear-gradient(130deg, #6a4fd6, #9b6ff0); box-shadow: 0 6px 18px rgba(16,30,60,.14); }
         .duel-hero h2 { margin: 0; font-size: 20px; }
@@ -47,6 +47,31 @@
         .step-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
         .step-head h2 { margin: 0; font-size: 17px; }
         .linkbtn { border: 0; background: none; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; padding: 0; }
+        .stakes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .stakes button { display: grid; justify-items: center; gap: 2px; padding: 14px 8px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; color: var(--text); cursor: pointer; font-family: inherit; }
+        .stakes button b { font-size: 22px; display: flex; align-items: center; gap: 6px; }
+        .stakes button small { color: var(--muted); font-size: 12px; }
+        .stakes button:disabled { opacity: .45; cursor: default; }
+        .bal { display: flex; align-items: center; gap: 6px; font-size: 13.5px; color: var(--muted); }
+        .bal b { color: var(--text); }
+        .coin-ico { vertical-align: -3px; }
+        /* Kartu tantangan masuk */
+        .incard { padding: 12px; background: var(--surface); border: 1.5px solid #c9b8f5; border-radius: 18px; display: grid; gap: 10px; }
+        .incard .top { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; }
+        .incard .top b { font-size: 14.5px; letter-spacing: .02em; }
+        .incard .top small { display: block; color: var(--muted); font-size: 12px; margin-top: 1px; }
+        .incard .facts { display: flex; flex-wrap: wrap; gap: 6px; }
+        .incard .facts span { background: var(--soft); border-radius: 99px; padding: 3px 10px; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; }
+        .incard .facts span.stk { background: #fff3c4; color: #8a5a00; }
+        .incard .btns { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+        .incard .btns button { border-radius: 12px; padding: 10px; font: inherit; font-weight: 800; cursor: pointer; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--text); }
+        .incard .btns button.yes { background: #6a4fd6; border-color: #6a4fd6; color: #fff; }
+        .incard .btns button:disabled { opacity: .5; cursor: default; }
+        .incard .warn { margin: 0; font-size: 12.5px; color: var(--bad); }
+        .chip-c { font-size: 12px; font-weight: 800; border-radius: 99px; padding: 2px 8px; margin-left: 6px; }
+        .chip-c.plus { background: #fff3c4; color: #8a5a00; }
+        .chip-c.minus { background: var(--bad-soft); color: var(--bad); }
+        .coinline { margin: 10px 0 0; font-weight: 800; font-size: 16px; display: flex; justify-content: center; align-items: center; gap: 6px; }
         /* Bermain */
         .tbar { height: 6px; border-radius: 99px; background: var(--soft); overflow: hidden; margin: -6px 0 14px; }
         .tbar i { display: block; height: 100%; background: #9b6ff0; width: 100%; }
@@ -103,6 +128,15 @@
             <div class="pick" id="packList"></div>
         </section>
 
+        <!-- Pilih koin tantangan -->
+        <section id="stakeView" class="stack" hidden>
+            <div class="step-head"><h2>Koin tantangan</h2><button type="button" class="linkbtn" id="backPack">Ganti paket</button></div>
+            <p class="note" id="stakeNote" style="margin:0"></p>
+            <div class="bal" id="balance"></div>
+            <div class="stakes" id="stakeList"></div>
+            <p class="note" style="margin:0">Kalau temanmu menerima dan kamu menang, kamu mendapat koin sebanyak ini dari temanmu. Kalau kalah, koinmu yang berpindah. Seri, ditolak, atau lewat 3 hari: tidak ada koin yang berpindah.</p>
+        </section>
+
         <!-- Bermain -->
         <section id="play" class="card" hidden>
             <div class="play-head">
@@ -129,22 +163,22 @@
     <script type="module">
         import { getApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
         import { getFirestore, collection, query, where, getDocs, addDoc, updateDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
-        import "./game-scores.js?v=2026-12-04-18";
-        import { escapeHtml, shortName, levelLabel, weekKeyFor, dayKeyFor } from "./ec-common.js?v=2026-12-04-18";
-        import { shuffled, normalizeAnswer } from "./word-source.js?v=2026-12-04-18";
-        import { choicesFor } from "./daily.js?v=2026-12-04-18";
-        import { loadHistory, computeWeek } from "./weekly-results.js?v=2026-12-04-18";
-        import { tierFor, xpByUser } from "./tiers.js?v=2026-12-04-18";
-        import { petSvg, stageForTier, itemSvg } from "./pets.js?v=2026-12-04-18";
+        import "./game-scores.js?v=2026-12-04-19";
+        import { escapeHtml, shortName, levelLabel, weekKeyFor, dayKeyFor } from "./ec-common.js?v=2026-12-04-19";
+        import { shuffled, normalizeAnswer } from "./word-source.js?v=2026-12-04-19";
+        import { choicesFor } from "./daily.js?v=2026-12-04-19";
+        import { loadHistory, computeWeek } from "./weekly-results.js?v=2026-12-04-19";
+        import { tierFor, xpByUser, coinsEarned, duelCoins, pendingStake, duelOutcome, duelExpired, duelOpen, DUEL_STAKES, DUEL_EXPIRE_MS, COIN_ICON } from "./tiers.js?v=2026-12-04-19";
+        import { petSvg, stageForTier, itemSvg, spentCoins } from "./pets.js?v=2026-12-04-19";
 
         const $ = (id) => document.getElementById(id);
-        const SIZE = 10, SECONDS = 10, DAILY_LIMIT = 5, EXPIRE_MS = 3 * 86400000;
+        const SIZE = 10, SECONDS = 10, DAILY_LIMIT = 5, EXPIRE_MS = DUEL_EXPIRE_MS;
         let db;
-        const st = { me: null, packs: [], duels: [], opps: [], pets: {}, xp: {}, opp: null, pack: null, mode: null, duel: null,
+        const st = { me: null, packs: [], duels: [], opps: [], pets: {}, xp: {}, opp: null, pack: null, stake: 0, earned: 0, spent: 0, mode: null, duel: null,
             quiz: [], index: 0, answers: [], ms: 0, qStart: 0, timer: null, waiting: false };
 
         function show(section) {
-            ["msg", "listView", "oppView", "packView", "play", "done"].forEach((id) => { $(id).hidden = id !== section; });
+            ["msg", "listView", "oppView", "packView", "stakeView", "play", "done"].forEach((id) => { $(id).hidden = id !== section; });
             window.scrollTo(0, 0);
         }
         const message = (html) => { $("msgText").innerHTML = html; show("msg"); };
@@ -161,26 +195,23 @@
         }
 
         // ---------- Data ----------
-        async function loadDuels() {
-            const uid = st.me.uid;
-            const [a, b] = await Promise.all([
-                getDocs(query(collection(db, "duels"), where("from", "==", uid))),
-                getDocs(query(collection(db, "duels"), where("to", "==", uid))),
-            ]);
-            const byId = new Map();
-            [...a.docs, ...b.docs].forEach((d) => byId.set(d.id, { id: d.id, ...d.data() }));
-            st.duels = [...byId.values()].sort((x, y) => (y.createdAt?.toMillis?.() || 0) - (x.createdAt?.toMillis?.() || 0));
-        }
+        async function loadDuels() { st.duels = await window.loadMyDuels(); }
         const created = (d) => d.createdAt?.toMillis?.() || Date.now();
-        const expired = (d) => !d.toScore && Date.now() > created(d) + EXPIRE_MS;
+        const expired = (d) => duelExpired(d);
         // Pemenang: lebih banyak benar, sama -> lebih cepat, sama persis -> seri
-        function outcome(d) {
-            const f = d.fromScore, t = d.toScore;
-            if (!t) return null;
-            if (f.correct !== t.correct) return f.correct > t.correct ? "from" : "to";
-            if (f.ms !== t.ms) return f.ms < t.ms ? "from" : "to";
-            return "draw";
+        const outcome = duelOutcome;
+        const stakeOf = (d) => Number(d.stake) || 0;
+        // Koin saat ini & koin yang bisa dipasang (dikurangi tantangan keluar yang belum dijawab)
+        const coins = () => Math.max(0, st.earned + duelCoins(st.duels, st.me.uid) - st.spent);
+        const available = () => Math.max(0, coins() - pendingStake(st.duels, st.me.uid));
+        const coinTxt = (n) => `${COIN_ICON}${n.toLocaleString("id-ID")}`;
+        // Perubahan koin untuk saya dari satu duel selesai (0 jika tanpa koin / seri)
+        function myDelta(d) {
+            const o = outcome(d), k = stakeOf(d);
+            if (!o || o === "draw" || !k) return 0;
+            return (o === "from") === (d.from === st.me.uid) ? k : -k;
         }
+        const deltaChip = (n) => n ? `<span class="chip-c ${n > 0 ? 'plus' : 'minus'}">${n > 0 ? '+' : '−'}${Math.abs(n)} koin</span>` : '';
         const secs = (ms) => `${(ms / 1000).toFixed(1).replace(".", ",")} dtk`;
 
         // ---------- Daftar ----------
@@ -194,20 +225,25 @@
                 else if ((o === "from") === (d.from === uid)) win++;
                 else lose++;
             });
-            $("record").innerHTML = `<span>${win} menang</span><span>${lose} kalah</span>${draw ? `<span>${draw} seri</span>` : ''}`;
+            $("record").innerHTML = `<span>${win} menang</span><span>${lose} kalah</span>${draw ? `<span>${draw} seri</span>` : ''}<span>${coinTxt(coins())}</span>`;
             const today = dayKeyFor();
             const sentToday = st.duels.filter((d) => d.from === uid && dayKeyFor(new Date(created(d))) === today).length;
             $("newBtn").disabled = sentToday >= DAILY_LIMIT;
             $("newBtn").textContent = sentToday >= DAILY_LIMIT ? `Batas ${DAILY_LIMIT} tantangan hari ini tercapai` : "Tantang teman";
 
-            const incoming = st.duels.filter((d) => d.to === uid && !d.toScore && !expired(d));
+            const incoming = st.duels.filter((d) => d.to === uid && duelOpen(d));
+            const avail = available();
             $("inList").innerHTML = incoming.length ? incoming.map((d) => {
                 const left = Math.max(1, Math.ceil((created(d) + EXPIRE_MS - Date.now()) / 3600000));
-                return `<div class="dcard">${framed(d.from)}<span class="who"><b>${escapeHtml(d.fromName)}</b><small>${escapeHtml(d.packTitle)} · sisa ${left >= 24 ? Math.ceil(left / 24) + ' hari' : left + ' jam'}</small></span><button type="button" class="act" data-play="${d.id}">Main</button></div>`;
+                const k = stakeOf(d), short = k > avail;
+                return `<div class="incard"><div class="top">${framed(d.from)}<span><b>${escapeHtml(d.fromName)}</b> menantangmu!<small>Paket ${escapeHtml(d.packTitle)} · sisa ${left >= 24 ? Math.ceil(left / 24) + ' hari' : left + ' jam'}</small></span></div>
+                    <div class="facts"><span class="stk">${k ? `Koin tantangan ${coinTxt(k)}` : 'Tanpa koin'}</span><span>Skor penantang ${d.fromScore.correct}/10 · ${secs(d.fromScore.ms)}</span></div>
+                    ${short ? `<p class="warn">Koinmu belum cukup untuk menerima (butuh ${k}, kamu punya ${avail}).</p>` : ''}
+                    <div class="btns"><button type="button" data-no="${d.id}">Tolak</button><button type="button" class="yes" data-play="${d.id}"${short ? ' disabled' : ''}>Terima & main</button></div></div>`;
             }).join('') : '<div class="empty-line">Belum ada tantangan masuk.</div>';
 
-            const waiting = st.duels.filter((d) => d.from === uid && !d.toScore);
-            $("outList").innerHTML = waiting.length ? waiting.map((d) => `<div class="dcard">${framed(d.to)}<span class="who"><b>${escapeHtml(d.toName)}</b><small>${escapeHtml(d.packTitle)} · kamu ${d.fromScore.correct}/10</small></span><span class="res wait">${expired(d) ? 'Kedaluwarsa' : 'Menunggu'}</span></div>`).join('')
+            const waiting = st.duels.filter((d) => d.from === uid && !d.toScore).slice(0, 10);
+            $("outList").innerHTML = waiting.length ? waiting.map((d) => `<div class="dcard">${framed(d.to)}<span class="who"><b>${escapeHtml(d.toName)}</b><small>${escapeHtml(d.packTitle)} · kamu ${d.fromScore.correct}/10${stakeOf(d) ? ` · ${stakeOf(d)} koin` : ''}</small></span><span class="res wait">${d.declined ? 'Ditolak' : expired(d) ? 'Kedaluwarsa' : 'Menunggu'}</span></div>`).join('')
                 : '<div class="empty-line">Tidak ada tantangan yang menunggu.</div>';
 
             const done = st.duels.filter((d) => d.toScore);
@@ -216,7 +252,7 @@
                 const other = mine ? d.to : d.from;
                 const me = mine ? d.fromScore : d.toScore, them = mine ? d.toScore : d.fromScore;
                 const res = o === "draw" ? ['draw', 'Seri'] : (o === "from") === mine ? ['win', 'Menang'] : ['lose', 'Kalah'];
-                return `<button type="button" class="dcard" data-see="${d.id}" style="font:inherit;text-align:left;cursor:pointer">${framed(other)}<span class="who"><b>${escapeHtml(mine ? d.toName : d.fromName)}</b><small>${me.correct}–${them.correct} · ${escapeHtml(d.packTitle)}</small></span><span class="res ${res[0]}">${res[1]}</span></button>`;
+                return `<button type="button" class="dcard" data-see="${d.id}" style="font:inherit;text-align:left;cursor:pointer">${framed(other)}<span class="who"><b>${escapeHtml(mine ? d.toName : d.fromName)}</b><small>${me.correct}–${them.correct} · ${escapeHtml(d.packTitle)}${deltaChip(myDelta(d))}</small></span><span class="res ${res[0]}">${res[1]}</span></button>`;
             }).join('') : '<div class="empty-line">Belum ada duel yang selesai.</div>';
             show("listView");
         }
@@ -235,6 +271,15 @@
                 : '<div class="empty-line">Belum ada paket kosakata untuk jenjangmu.</div>';
             show("packView");
         }
+        function renderStakes() {
+            const avail = available(), pend = pendingStake(st.duels, st.me.uid);
+            $("stakeNote").textContent = `Lawan: ${NAME(st.opp.name)} · paket ${st.pack.title}`;
+            $("balance").innerHTML = `Koinmu <b>${coinTxt(coins())}</b>${pend ? ` · ${pend} sedang dipasang di tantangan lain` : ''}`;
+            const label = { 0: "Duel santai", 10: "Iseng-iseng", 20: "Mulai serius", 50: "Duel besar" };
+            $("stakeList").innerHTML = DUEL_STAKES.map((k) => `<button type="button" data-stake="${k}"${k > avail ? ' disabled' : ''}><b>${k ? coinTxt(k) : 'Tanpa koin'}</b><small>${k > avail ? 'Koin belum cukup' : label[k]}</small></button>`).join('');
+            show("stakeView");
+        }
+
         // 10 soal tetap dari paket: kata + 4 pilihan (sama persis untuk kedua pemain)
         function buildWords(pack) {
             const pool = [], seen = new Set();
@@ -293,14 +338,14 @@
             const score = { correct: st.answers.filter(Boolean).length, total: SIZE, ms: Math.round(st.ms) };
             $("doneSave").textContent = "Menyimpan...";
             if (st.mode === "send") {
-                $("doneBody").innerHTML = `<div class="big">${score.correct}/${SIZE}</div><p class="sub">benar · ${secs(score.ms)}</p><p class="note" style="margin-top:10px">Tantangan dikirim ke <b>${escapeHtml(NAME(st.opp.name))}</b> · hasilnya muncul setelah ia bermain (maks. 3 hari).</p>`;
+                $("doneBody").innerHTML = `<div class="big">${score.correct}/${SIZE}</div><p class="sub">benar · ${secs(score.ms)}</p><p class="note" style="margin-top:10px">Tantangan${st.stake ? ` ${st.stake} koin` : ''} dikirim ke <b>${escapeHtml(NAME(st.opp.name))}</b> · hasilnya muncul setelah ia bermain (maks. 3 hari).</p>`;
                 show("done");
                 try {
                     await addDoc(collection(db, "duels"), {
                         from: st.me.uid, fromName: NAME(st.me.name), fromLevel: st.me.level || null,
                         to: st.opp.uid, toName: NAME(st.opp.name), toLevel: st.opp.level || null,
                         packId: st.pack.id, packTitle: String(st.pack.title).slice(0, 80),
-                        words: st.quiz, fromScore: score, createdAt: serverTimestamp(),
+                        words: st.quiz, fromScore: score, stake: st.stake, createdAt: serverTimestamp(),
                     });
                     $("doneSave").textContent = "Tantangan terkirim.";
                 } catch (e) {
@@ -330,6 +375,7 @@
             $("doneBody").innerHTML = `<div class="big" style="font-size:28px">${o === "draw" ? "Seri!" : myWin ? "Kamu menang!" : "Kamu kalah"}</div>
                 <p class="sub">${escapeHtml(d.packTitle)}</p>
                 <div class="vsbox">${side(d.from, d.fromName, d.fromScore, o === "from")}<span class="vsword">VS</span>${side(d.to, d.toName, d.toScore, o === "to")}</div>
+                ${myDelta(d) ? `<p class="coinline">${myDelta(d) > 0 ? '+' : '−'}${coinTxt(Math.abs(myDelta(d)))} koin</p>` : ''}
                 ${o !== "draw" && d.fromScore.correct === d.toScore.correct ? '<p class="note">Benarnya sama, pemenang ditentukan dari waktu tercepat.</p>' : ''}`;
             $("doneSave").textContent = "";
             show("done");
@@ -343,12 +389,14 @@
                 if (me.role === "Guru") return message("Duel hanya untuk siswa.");
                 db = getFirestore(getApp());
                 st.me = { uid: me.uid, name: me.name || "Siswa", level: me.level || null };
+                st.spent = spentCoins(Array.isArray(me.items) ? me.items : [], Number(me.petChanges) || 0);
                 const [res, weeks, now, petsSnap] = await Promise.all([
                     window.loadQuestionPacks("kosakata"), loadHistory(), computeWeek(weekKeyFor()).catch(() => []),
                     getDocs(collection(db, "pets")).catch(() => ({ docs: [] })),
                 ]);
                 st.packs = res.status === "ok" ? [...new Map(res.packs.map((p) => [p.id, p])).values()] : [];
                 st.xp = xpByUser(weeks, now);
+                st.earned = coinsEarned(weeks, now, me.uid);
                 st.pets = Object.fromEntries(petsSnap.docs.map((d) => [d.id, d.data()]));
                 // Lawan: siswa yang punya poin di 4 minggu terakhir atau minggu ini
                 const opp = new Map();
@@ -378,11 +426,29 @@
             const b = e.target.closest("[data-pack]");
             if (!b) return;
             st.pack = st.packs.find((p) => p.id === b.dataset.pack);
+            renderStakes();
+        });
+        $("stakeList").addEventListener("click", (e) => {
+            const b = e.target.closest("[data-stake]");
+            if (!b || b.disabled) return;
+            st.stake = Number(b.dataset.stake);
             startPlay(buildWords(st.pack), "send");
         });
-        $("inList").addEventListener("click", (e) => {
+        $("backPack").addEventListener("click", renderPacks);
+        $("inList").addEventListener("click", async (e) => {
+            const no = e.target.closest("[data-no]");
+            if (no) {
+                no.disabled = true;
+                try {
+                    await updateDoc(doc(db, "duels", no.dataset.no), { declined: true, doneAt: serverTimestamp() });
+                    const d = st.duels.find((x) => x.id === no.dataset.no);
+                    if (d) d.declined = true;
+                } catch (err) { console.error(err); no.disabled = false; return; }
+                renderList();
+                return;
+            }
             const b = e.target.closest("[data-play]");
-            if (!b) return;
+            if (!b || b.disabled) return;
             const d = st.duels.find((x) => x.id === b.dataset.play);
             if (d) startPlay(d.words, "answer", d);
         });
@@ -403,6 +469,6 @@
         });
         $("doneBack").addEventListener("click", renderList);
     </script>
-    <script type="module" src="dekorasi.js?v=2026-12-04-18"></script>
+    <script type="module" src="dekorasi.js?v=2026-12-04-19"></script>
 </body>
 </html>

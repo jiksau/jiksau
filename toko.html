@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <title>Toko - ExtraCourse</title>
-    <link rel="stylesheet" href="game-ui.css?v=2026-12-04-18">
+    <link rel="stylesheet" href="game-ui.css?v=2026-12-04-19">
     <style>
         body { visibility: hidden; }
         .coin-ico { vertical-align: -4px; flex: none; }
@@ -96,16 +96,23 @@
     <script type="module">
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
-        import { getFirestore, doc, getDoc, updateDoc, setDoc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
-        import { firebaseConfig, ADMIN_EMAIL, escapeHtml, weekKeyFor, HOLIDAY, isHolidayTime } from "./ec-common.js?v=2026-12-04-18";
-        import { loadHistory, computeWeek } from "./weekly-results.js?v=2026-12-04-18";
-        import { TIERS, tierFor, xpByUser, coinsEarned, COIN_ICON } from "./tiers.js?v=2026-12-04-18";
-        import { SHOP_ITEMS, SHOP_SLOTS, itemById, itemSvg, petSvg, speciesOf, stageForTier, STAGES, publicPet, isForSale, spentCoins } from "./pets.js?v=2026-12-04-18";
+        import { getFirestore, doc, getDoc, updateDoc, setDoc, getDocs, collection, query, where } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+        import { firebaseConfig, ADMIN_EMAIL, escapeHtml, weekKeyFor, HOLIDAY, isHolidayTime } from "./ec-common.js?v=2026-12-04-19";
+        import { loadHistory, computeWeek } from "./weekly-results.js?v=2026-12-04-19";
+        import { TIERS, tierFor, xpByUser, coinsEarned, duelCoins, COIN_ICON } from "./tiers.js?v=2026-12-04-19";
+        import { SHOP_ITEMS, SHOP_SLOTS, itemById, itemSvg, petSvg, speciesOf, stageForTier, STAGES, publicPet, isForSale, spentCoins } from "./pets.js?v=2026-12-04-19";
 
         const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getFirestore(app);
         const $ = (id) => document.getElementById(id);
+        // Duel siswa (untuk koin tantangan, lihat duelCoins di tiers.js)
+        async function loadDuels(uid) {
+            const snaps = await Promise.all(["from", "to"].map((f) => getDocs(query(collection(db, "duels"), where(f, "==", uid)))));
+            const byId = new Map();
+            snaps.forEach((sn) => sn.docs.forEach((d) => byId.set(d.id, d.data())));
+            return [...byId.values()];
+        }
 
         // st: data siswa; tryOn: barang yang sedang dicoba (belum disimpan)
         const st = { uid: null, pet: null, petChanges: 0, items: [], equipped: {}, earned: 0, tier: null, slot: 'head', selected: null, busy: false };
@@ -142,8 +149,8 @@
                 st.items = Array.isArray(d.items) ? d.items.filter((id) => itemById(id)) : [];
                 st.equipped = { ...(d.equipped || {}) };
                 // Koin & tier dihitung dari poin mingguan (sama dengan papan peringkat)
-                const [weeks, now] = await Promise.all([loadHistory(), computeWeek(weekKeyFor()).catch(() => [])]);
-                st.earned = coinsEarned(weeks, now, user.uid);
+                const [weeks, now, duels] = await Promise.all([loadHistory(), computeWeek(weekKeyFor()).catch(() => []), loadDuels(user.uid).catch(() => [])]);
+                st.earned = coinsEarned(weeks, now, user.uid) + duelCoins(duels, user.uid);
                 st.tier = tierFor(xpByUser(weeks, now)[user.uid] || 0);
                 const want = new URLSearchParams(location.search).get('slot');
                 if (SHOP_SLOTS.some((s) => s.key === want)) st.slot = want;
@@ -310,8 +317,8 @@
         $('content').addEventListener('click', onClick);
         $('bar').addEventListener('click', onClick);
     </script>
-    <script type="module" src="notifications.js?v=2026-12-04-18"></script>
+    <script type="module" src="notifications.js?v=2026-12-04-19"></script>
     <!-- Dekorasi musiman (lampu header; salju/kembang api hanya di Beranda) -->
-    <script type="module" src="dekorasi.js?v=2026-12-04-18"></script>
+    <script type="module" src="dekorasi.js?v=2026-12-04-19"></script>
 </body>
 </html>

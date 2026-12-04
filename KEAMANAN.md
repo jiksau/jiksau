@@ -223,9 +223,10 @@ Aturan ini digabung dengan aturan batas 2 minggu: tempel **sekali** (29 Nov). At
 Koleksi baru `duels/{id}`: `from, fromName, fromLevel, to, toName, toLevel, packId, packTitle, words (10), fromScore {correct,total,ms}, createdAt` lalu `toScore, doneAt`.
 - Baca: hanya penantang, lawan, atau admin.
 - Buat: hanya siswa atas nama sendiri, lawan harus akun lain yang ada, tepat 10 soal, skor 0–10 dan waktu 0–60 menit, `createdAt` = waktu server.
-- Ubah: hanya lawan, sekali saja (hanya `toScore` + `doneAt`), paling lambat 3 hari setelah dibuat.
+- `stake` (koin tantangan) hanya 0, 10, 20, atau 50.
+- Ubah: hanya lawan, sekali saja (`toScore` + `doneAt` untuk menerima & main, atau `declined: true` + `doneAt` untuk menolak), paling lambat 3 hari setelah dibuat.
 - Hapus: hanya admin.
-- Keterbatasan: skor dihitung di perangkat siswa (bisa dipalsukan oleh siswa yang paham teknis); tidak ada poin/koin sehingga dampaknya kecil. Batas 5 tantangan per hari hanya di halaman.
+- Keterbatasan: skor dihitung di perangkat siswa (bisa dipalsukan oleh siswa yang paham teknis); koin tantangan maks. 50 per duel sehingga dampaknya terbatas; duel yang mencurigakan dihapus admin dan koinnya kembali otomatis (koin dihitung ulang dari dokumen duels). Batas 5 tantangan per hari hanya di halaman.
 
 ## Papan peringkat
 

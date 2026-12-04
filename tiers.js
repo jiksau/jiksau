@@ -7,7 +7,7 @@
 //  Ubah batas XP di TIERS bila terlalu cepat/lambat.
 // =====================================================================
 
-import { escapeHtml, weekBonus } from "./ec-common.js?v=2026-12-04-18";
+import { escapeHtml, weekBonus } from "./ec-common.js?v=2026-12-04-19";
 
 // Kelompok tier: warna lencana tetap sama di mode terang & gelap
 export const TIER_GROUPS = [
@@ -63,6 +63,40 @@ export function coinsEarned(weeks, current, uid) {
     (weeks || []).forEach((w) => (w.ranking || []).forEach((r) => { if (r.uid === uid) c += (r.points || 0) + weekBonus(r.rank); }));
     (current || []).forEach((r) => { if (r.uid === uid) c += r.points || 0; });
     return c;
+}
+
+// ---------- Duel & koin tantangan ----------
+// Koin tantangan berpindah dari yang kalah ke yang menang saat duel selesai.
+// Tidak disimpan terpisah: dihitung ulang dari dokumen duels (seri,
+// ditolak, atau kedaluwarsa = tidak ada koin berpindah).
+export const DUEL_STAKES = [0, 10, 20, 50];
+export const DUEL_EXPIRE_MS = 3 * 86400000;
+const duelCreated = (d) => d.createdAt?.toMillis?.() || Date.now();
+export const duelExpired = (d, now = Date.now()) => !d.toScore && !d.declined && now > duelCreated(d) + DUEL_EXPIRE_MS;
+export const duelOpen = (d, now = Date.now()) => !d.toScore && !d.declined && !duelExpired(d, now);
+// "from" | "to" | "draw" | null (belum selesai)
+export function duelOutcome(d) {
+    const f = d.fromScore, t = d.toScore;
+    if (!f || !t) return null;
+    if (f.correct !== t.correct) return f.correct > t.correct ? "from" : "to";
+    if (f.ms !== t.ms) return f.ms < t.ms ? "from" : "to";
+    return "draw";
+}
+// Laba/rugi koin seorang siswa dari semua duel yang selesai
+export function duelCoins(duels, uid) {
+    let c = 0;
+    (duels || []).forEach((d) => {
+        const stake = Number(d.stake) || 0, o = duelOutcome(d);
+        if (!stake || !o || o === "draw") return;
+        const winner = o === "from" ? d.from : d.to;
+        if (winner === uid) c += stake;
+        else if (d.from === uid || d.to === uid) c -= stake;
+    });
+    return c;
+}
+// Koin yang sedang dipasang di tantangan keluar yang belum dijawab
+export function pendingStake(duels, uid) {
+    return (duels || []).filter((d) => d.from === uid && duelOpen(d)).reduce((n, d) => n + (Number(d.stake) || 0), 0);
 }
 
 export const COIN_ICON = '<svg class="coin-ico" width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="#f6cf4a" stroke="#c9961a" stroke-width="1.5"/><circle cx="10" cy="10" r="5.2" fill="none" stroke="#c9961a" stroke-width="1.2" opacity=".7"/><path d="M8.6 6.8h2.8M10 6.8v6.4M8.6 13.2h2.8" stroke="#a87a0f" stroke-width="1.4" stroke-linecap="round"/></svg>';
