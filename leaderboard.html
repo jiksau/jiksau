@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="game-ui.css?v=2026-12-04-19">
+    <link rel="stylesheet" href="game-ui.css?v=2026-12-04-20">
     <style>
         body { visibility: hidden; } /* Tampil setelah login terverifikasi */
 
@@ -235,6 +235,7 @@
         .poster .pempty { margin: auto; text-align: center; font-size: 16px; opacity: .9; }
         .poster .foot { display: flex; justify-content: center; align-items: center; margin-top: 14px; font-size: 12px; opacity: .95; }
         .poster .foot b { font-size: 14px; }
+    .pod[data-uid], .row[data-uid] { cursor: pointer; }
     </style>
 </head>
 <body class="has-tabs">
@@ -314,11 +315,12 @@
             firebaseConfig, ADMIN_EMAIL, LEVELS, levelLabel, escapeHtml,
             weekKeyFor, previousWeekKey, weekEndMs, weekRangeLabel, shortName, weeklyPoints,
             rankPlayers, levelRanking, seasonKeyFor, seasonWeeks, seasonName as seasonNameOf, seasonRangeLabel, seasonRanking,
-            isHolidaySeason, isHolidayTime
-        } from "./ec-common.js?v=2026-12-04-19";
-        import { loadHistory, archiveFinishedWeeks, loadSeasonWeeks, computeWeek } from "./weekly-results.js?v=2026-12-04-19";
-        import { tierFor, xpByUser, tierBadge } from "./tiers.js?v=2026-12-04-19";
-        import { petSvg, stageForTier, publicPet, itemSvg } from "./pets.js?v=2026-12-04-19";
+            isHolidaySeason, isHolidayTime, adventureBadges
+        } from "./ec-common.js?v=2026-12-04-20";
+        import { loadHistory, archiveFinishedWeeks, loadSeasonWeeks, computeWeek } from "./weekly-results.js?v=2026-12-04-20";
+        import { tierFor, xpByUser, tierBadge } from "./tiers.js?v=2026-12-04-20";
+        import { petSvg, stageForTier, publicPet, itemSvg } from "./pets.js?v=2026-12-04-20";
+        import { openProfile } from "./profil.js?v=2026-12-04-20";
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -362,8 +364,9 @@
                     const snap = await getDoc(doc(db, 'users', user.uid));
                     if (!snap.exists()) { window.location.href = 'user-dashboard.html'; return; }
                     state.level = snap.data().level || null;
+                    state.student = snap.data().role !== 'Guru';
                     // Hewan sendiri dari profil (cadangan jika salinan publik belum ada)
-                    state.myPet = publicPet(snap.data().pet, snap.data().equipped);
+                    state.myPet = publicPet(snap.data().pet, snap.data().equipped, adventureBadges(snap.data().adventure));
                 } catch (e) {
                     console.error(e);
                 }
@@ -520,6 +523,21 @@
                 return `<div class="day${k === now ? ' today' : ''}"><span class="wseg"><i style="width:${fill}%"></i></span><span class="dn">${Number(k.slice(8))}</span></div>`;
             }).join('');
         }
+        // ---------- Profil teman (ketuk nama/hewan) ----------
+        let myDuels = null;
+        const loadMyDuels = () => myDuels || (myDuels = Promise.all(['from', 'to'].map((f) => getDocs(query(collection(db, 'duels'), where(f, '==', state.uid)))))
+            .then((snaps) => { const m = new Map(); snaps.forEach((sn) => sn.docs.forEach((d) => m.set(d.id, d.data()))); return [...m.values()]; })
+            .catch(() => []));
+        function showProfile(e) {
+            const el = e.target.closest('[data-uid]');
+            const r = el && state.shown?.[el.dataset.uid];
+            if (!r) return;
+            openProfile({ uid: r.uid, name: r.name, level: r.level, xp: state.xp?.[r.uid] || 0, pet: state.pets?.[r.uid] || null,
+                myUid: state.uid, duels: state.student ? loadMyDuels() : null, canChallenge: !!state.student });
+        }
+        $('podium').addEventListener('click', showProfile);
+        $('list').addEventListener('click', showProfile);
+
         $('ruleBtn').addEventListener('click', () => {
             const open = $('rule').hidden;
             $('rule').hidden = !open;
@@ -599,12 +617,13 @@
             const lvTag = (r) => showLevel && r.level ? `<span class="lb-tag">${escapeHtml(levelLabel(r.level))}</span>` : '';
             const lvText = (r) => showLevel && r.level ? `${escapeHtml(levelLabel(r.level))} · ` : '';
             const pod = (r, cls) => r
-                ? `<div class="pod ${cls}${r.uid === state.uid ? ' me' : ''}">${r.rank === 1 ? `<span class="crown">${CROWN}</span>` : ''}<div class="arch r${Math.min(r.rank, 3)}">${framedPet(r, 108)}<div class="num">${r.rank}</div>${r.uid === state.uid ? '<div class="you">Kamu</div>' : ''}<div class="name">${tierOf(r)}<span>${escapeHtml(NAME(r))}</span></div>${lvTag(r) ? `<div class="lv">${lvTag(r)}</div>` : ''}<div class="pts">${r.points} poin</div></div></div>`
+                ? `<div class="pod ${cls}${r.uid === state.uid ? ' me' : ''}" data-uid="${r.uid}">${r.rank === 1 ? `<span class="crown">${CROWN}</span>` : ''}<div class="arch r${Math.min(r.rank, 3)}">${framedPet(r, 108)}<div class="num">${r.rank}</div>${r.uid === state.uid ? '<div class="you">Kamu</div>' : ''}<div class="name">${tierOf(r)}<span>${escapeHtml(NAME(r))}</span></div>${lvTag(r) ? `<div class="lv">${lvTag(r)}</div>` : ''}<div class="pts">${r.points} poin</div></div></div>`
                 : `<div class="pod ${cls} blank"></div>`;
+            state.shown = Object.fromEntries(list.map((r) => [r.uid, r]));
             $('podium').innerHTML = pod(top[1], 'p2') + pod(top[0], 'p1') + pod(top[2], 'p3');
 
             // Daftar peringkat 4-10 (+ posisi saya jika di luar 10 besar)
-            const row = (r) => `<li class="row${r.uid === state.uid ? ' me' : ''}"><span class="rank">${medal(r.rank) || r.rank}</span><span class="ava">${framedPet(r, 40)}</span><span class="who">${tierOf(r)}${escapeHtml(NAME(r))}${r.uid === state.uid ? ' <em>(kamu)</em>' : ''}<small>${lvText(r)}${unitOf(r)}</small></span><span class="pts">${r.points} poin</span></li>`;
+            const row = (r) => `<li class="row${r.uid === state.uid ? ' me' : ''}" data-uid="${r.uid}"><span class="rank">${medal(r.rank) || r.rank}</span><span class="ava">${framedPet(r, 40)}</span><span class="who">${tierOf(r)}${escapeHtml(NAME(r))}${r.uid === state.uid ? ' <em>(kamu)</em>' : ''}<small>${lvText(r)}${unitOf(r)}</small></span><span class="pts">${r.points} poin</span></li>`;
             let html = list.slice(3, TOP_N).map(row).join('');
             if (me && list.indexOf(me) >= TOP_N) html += `<li class="gap">• • •</li>${row(me)}`;
             $('list').innerHTML = html;
@@ -719,8 +738,8 @@
         });
 
     </script>
-    <script type="module" src="notifications.js?v=2026-12-04-19"></script>
+    <script type="module" src="notifications.js?v=2026-12-04-20"></script>
     <!-- Dekorasi musiman (lampu header; salju/kembang api hanya di Beranda) -->
-    <script type="module" src="dekorasi.js?v=2026-12-04-19"></script>
+    <script type="module" src="dekorasi.js?v=2026-12-04-20"></script>
 </body>
 </html>

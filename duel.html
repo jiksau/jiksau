@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <title>Duel - ExtraCourse</title>
-    <link rel="stylesheet" href="game-ui.css?v=2026-12-04-19">
+    <link rel="stylesheet" href="game-ui.css?v=2026-12-04-20">
     <style>
         .duel-hero { position: relative; border-radius: 20px; padding: 16px; color: #fff; overflow: hidden; background: linear-gradient(130deg, #6a4fd6, #9b6ff0); box-shadow: 0 6px 18px rgba(16,30,60,.14); }
         .duel-hero h2 { margin: 0; font-size: 20px; }
@@ -36,6 +36,8 @@
         .frame .pf { display: grid; place-items: end center; }
         .frame .pf svg { width: 90%; height: 90%; }
         .frame.big { width: 84px; height: 84px; }
+        .frame[data-prof] { cursor: pointer; }
+        .tb { display: inline-flex; vertical-align: -3px; margin-right: 4px; }
         /* Pilih lawan & paket */
         .pick { display: grid; gap: 8px; }
         .pick button { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; text-align: left; padding: 10px 12px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; color: var(--text); cursor: pointer; font-family: inherit; }
@@ -163,13 +165,14 @@
     <script type="module">
         import { getApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
         import { getFirestore, collection, query, where, getDocs, addDoc, updateDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
-        import "./game-scores.js?v=2026-12-04-19";
-        import { escapeHtml, shortName, levelLabel, weekKeyFor, dayKeyFor } from "./ec-common.js?v=2026-12-04-19";
-        import { shuffled, normalizeAnswer } from "./word-source.js?v=2026-12-04-19";
-        import { choicesFor } from "./daily.js?v=2026-12-04-19";
-        import { loadHistory, computeWeek } from "./weekly-results.js?v=2026-12-04-19";
-        import { tierFor, xpByUser, coinsEarned, duelCoins, pendingStake, duelOutcome, duelExpired, duelOpen, DUEL_STAKES, DUEL_EXPIRE_MS, COIN_ICON } from "./tiers.js?v=2026-12-04-19";
-        import { petSvg, stageForTier, itemSvg, spentCoins } from "./pets.js?v=2026-12-04-19";
+        import "./game-scores.js?v=2026-12-04-20";
+        import { escapeHtml, shortName, levelLabel, weekKeyFor, dayKeyFor } from "./ec-common.js?v=2026-12-04-20";
+        import { shuffled, normalizeAnswer } from "./word-source.js?v=2026-12-04-20";
+        import { choicesFor } from "./daily.js?v=2026-12-04-20";
+        import { loadHistory, computeWeek } from "./weekly-results.js?v=2026-12-04-20";
+        import { tierFor, tierBadge, xpByUser, coinsEarned, duelCoins, pendingStake, duelOutcome, duelExpired, duelOpen, DUEL_STAKES, DUEL_EXPIRE_MS, COIN_ICON } from "./tiers.js?v=2026-12-04-20";
+        import { petSvg, stageForTier, itemSvg, spentCoins } from "./pets.js?v=2026-12-04-20";
+        import { openProfile } from "./profil.js?v=2026-12-04-20";
 
         const $ = (id) => document.getElementById(id);
         const SIZE = 10, SECONDS = 10, DAILY_LIMIT = 5, EXPIRE_MS = DUEL_EXPIRE_MS;
@@ -191,8 +194,26 @@
             const wear = stage ? { ...(pet?.equipped || {}) } : {};
             const bg = wear.bg; delete wear.bg;
             const size = big ? 84 : 44;
-            return `<div class="frame${big ? ' big' : ''}">${bg ? `<div class="bgf">${itemSvg(bg, size)}</div>` : ''}<div class="pf">${petSvg(pet?.species || 'none', stage, size, 'pet-svg', wear)}</div></div>`;
+            return `<div class="frame${big ? ' big' : ''}" data-prof="${uid}" title="Lihat profil">${bg ? `<div class="bgf">${itemSvg(bg, size)}</div>` : ''}<div class="pf">${petSvg(pet?.species || 'none', stage, size, 'pet-svg', wear)}</div></div>`;
         }
+
+        const tb = (uid, px = 16) => `<span class="tb">${tierBadge(tierFor(st.xp[uid] || 0), px)}</span>`;
+        // Profil teman: nama & jenjang dari daftar lawan / dokumen duel
+        function profileOf(uid) {
+            const o = st.opps.find((x) => x.uid === uid);
+            const d = st.duels.find((x) => x.from === uid || x.to === uid);
+            const name = o?.name || (d ? (d.from === uid ? d.fromName : d.toName) : "Siswa");
+            const level = o?.level || (d ? (d.from === uid ? d.fromLevel : d.toLevel) : null);
+            openProfile({ uid, name, level, xp: st.xp[uid] || 0, pet: st.pets[uid] || null, myUid: st.me.uid, duels: st.duels,
+                canChallenge: uid !== st.me.uid && $("newBtn").disabled === false,
+                onChallenge: () => { st.opp = o || { uid, name, level }; renderPacks(); } });
+        }
+        document.addEventListener("click", (e) => {
+            const f = e.target.closest("[data-prof]");
+            if (!f || $("play").hidden === false) return;
+            e.preventDefault(); e.stopPropagation();
+            profileOf(f.dataset.prof);
+        }, true);
 
         // ---------- Data ----------
         async function loadDuels() { st.duels = await window.loadMyDuels(); }
@@ -236,7 +257,7 @@
             $("inList").innerHTML = incoming.length ? incoming.map((d) => {
                 const left = Math.max(1, Math.ceil((created(d) + EXPIRE_MS - Date.now()) / 3600000));
                 const k = stakeOf(d), short = k > avail;
-                return `<div class="incard"><div class="top">${framed(d.from)}<span><b>${escapeHtml(d.fromName)}</b> menantangmu!<small>Paket ${escapeHtml(d.packTitle)} · sisa ${left >= 24 ? Math.ceil(left / 24) + ' hari' : left + ' jam'}</small></span></div>
+                return `<div class="incard"><div class="top">${framed(d.from)}<span>${tb(d.from)}<b>${escapeHtml(d.fromName)}</b> menantangmu!<small>Paket ${escapeHtml(d.packTitle)} · sisa ${left >= 24 ? Math.ceil(left / 24) + ' hari' : left + ' jam'}</small></span></div>
                     <div class="facts"><span class="stk">${k ? `Koin tantangan ${coinTxt(k)}` : 'Tanpa koin'}</span><span>Skor penantang ${d.fromScore.correct}/10 · ${secs(d.fromScore.ms)}</span></div>
                     ${short ? `<p class="warn">Koinmu belum cukup untuk menerima (butuh ${k}, kamu punya ${avail}).</p>` : ''}
                     <div class="btns"><button type="button" data-no="${d.id}">Tolak</button><button type="button" class="yes" data-play="${d.id}"${short ? ' disabled' : ''}>Terima & main</button></div></div>`;
@@ -261,7 +282,7 @@
         function renderOpps() {
             const q = normalizeAnswer($("oppSearch").value);
             const list = st.opps.filter((o) => !q || normalizeAnswer(o.name).includes(q));
-            $("oppList").innerHTML = list.length ? list.map((o) => `<button type="button" data-opp="${o.uid}">${framed(o.uid)}<span><b>${escapeHtml(NAME(o.name))}</b><small>${escapeHtml(levelLabel(o.level) || '-')}</small></span><span class="chev">›</span></button>`).join('')
+            $("oppList").innerHTML = list.length ? list.map((o) => `<button type="button" data-opp="${o.uid}">${framed(o.uid)}<span><b>${tb(o.uid)}${escapeHtml(NAME(o.name))}</b><small>${escapeHtml(levelLabel(o.level) || '-')}</small></span><span class="chev">›</span></button>`).join('')
                 : '<div class="empty-line">Tidak ada teman yang cocok. Lawan yang muncul adalah teman yang aktif bermain beberapa minggu terakhir.</div>';
         }
         function renderPacks() {
@@ -371,7 +392,7 @@
             const o = outcome(d), uid = st.me.uid, mine = d.from === uid;
             const myWin = o !== "draw" && (o === "from") === mine;
             const crown = `<svg width="26" height="18" viewBox="0 0 44 30" aria-hidden="true"><path d="M4 26 L2 8 L13 16 L22 2 L31 16 L42 8 L40 26z" fill="#f6cf4a" stroke="#b7791f" stroke-width="2" stroke-linejoin="round"/></svg>`;
-            const side = (who, name, sc, w) => `<div class="side${w ? ' win' : ''}"><div class="crown-w">${w ? crown : ''}</div>${framed(who, true)}<b>${escapeHtml(name)}</b><span class="sc">${sc.correct}/10</span><small>${secs(sc.ms)}</small></div>`;
+            const side = (who, name, sc, w) => `<div class="side${w ? ' win' : ''}"><div class="crown-w">${w ? crown : ''}</div>${framed(who, true)}<b>${tb(who, 18)}${escapeHtml(name)}</b><span class="sc">${sc.correct}/10</span><small>${secs(sc.ms)}</small></div>`;
             $("doneBody").innerHTML = `<div class="big" style="font-size:28px">${o === "draw" ? "Seri!" : myWin ? "Kamu menang!" : "Kamu kalah"}</div>
                 <p class="sub">${escapeHtml(d.packTitle)}</p>
                 <div class="vsbox">${side(d.from, d.fromName, d.fromScore, o === "from")}<span class="vsword">VS</span>${side(d.to, d.toName, d.toScore, o === "to")}</div>
@@ -406,6 +427,9 @@
                 st.opps = [...opp.values()].sort((a, b) => NAME(a.name).localeCompare(NAME(b.name), "id"));
                 await loadDuels();
                 renderList();
+                const want = new URLSearchParams(location.search).get("lawan");
+                const o = want && st.opps.find((x) => x.uid === want);
+                if (o && !$("newBtn").disabled) { st.opp = o; renderPacks(); }
             } catch (e) {
                 console.error(e);
                 message(`Duel gagal dimuat: ${escapeHtml(e.message)}`);
@@ -469,6 +493,6 @@
         });
         $("doneBack").addEventListener("click", renderList);
     </script>
-    <script type="module" src="dekorasi.js?v=2026-12-04-19"></script>
+    <script type="module" src="dekorasi.js?v=2026-12-04-20"></script>
 </body>
 </html>

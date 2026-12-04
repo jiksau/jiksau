@@ -519,12 +519,21 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    function isValidBadges(b, u) {
+      return b is list && b.size() <= 3
+        && b.hasOnly(['pantai', 'hutan', 'salju'])
+        && (!('pantai' in b) || bossDone(u, 'pantai'))
+        && (!('hutan' in b) || bossDone(u, 'hutan'))
+        && (!('salju' in b) || bossDone(u, 'salju'));
+    }
     match /pets/{uid} {
       allow read: if isAdmin() || isMember();
       allow create, update: if isOwner(uid)
         && isStudent()
-        && request.resource.data.keys().hasOnly(['species', 'name', 'equipped'])
+        && request.resource.data.keys().hasOnly(['species', 'name', 'equipped', 'badges'])
         && request.resource.data.species in ['kucing', 'kelinci', 'naga']
+        // Lencana petualangan (profil teman): hanya peta yang bosnya sudah dikalahkan
+        && (!('badges' in request.resource.data) || isValidBadges(request.resource.data.badges, get(myUserPath()).data))
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 16

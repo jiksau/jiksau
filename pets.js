@@ -41,8 +41,9 @@ const NO_PET = { key: "none", name: "Belum memilih", body: "#d6ddd9", dark: "#aa
 export const speciesOf = (key) => key === "none" ? NO_PET : PET_SPECIES.find((s) => s.key === key) || PET_SPECIES[0];
 
 // Data hewan yang boleh dilihat siswa lain (koleksi pets/{uid})
-export function publicPet(pet, equipped) {
-    return pet ? { species: pet.species, name: pet.name, equipped: equipped || {} } : null;
+// badges: daftar lencana petualangan (adventureBadges di ec-common.js)
+export function publicPet(pet, equipped, badges = []) {
+    return pet ? { species: pet.species, name: pet.name, equipped: equipped || {}, badges } : null;
 }
 
 // Tier pertama untuk wujud berikutnya (untuk teks "x XP lagi sampai tumbuh")

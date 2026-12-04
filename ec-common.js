@@ -448,6 +448,22 @@ export function adventureProgress(raw, map) {
     return list;
 }
 
+// Lencana Penjelajah yang sudah didapat (bos peta dikalahkan), mis. ["pantai"].
+// Disalin ke pets/{uid}.badges agar bisa dilihat teman di profil.
+export function adventureBadges(adventure) {
+    return ADVENTURE_MAPS.filter((m) => adventureProgress(adventure?.[m.key], m)[m.stops] > 0).map((m) => m.key);
+}
+// Gambar lencana tiap peta: lingkaran emas dengan simbol peta
+const BADGE_ICON = {
+    pantai: `<path d="M20 29c-6 0-9.5-4.5-9.5-9.5S14.5 11 20 11s9.5 3.5 9.5 8.5S26 29 20 29z" fill="#fff6d6" stroke="#b7791f" stroke-width="1.6"/><path d="M20 29V12M15 28l-2.5-14M25 28l2.5-14" stroke="#d6a128" stroke-width="1.4" fill="none"/>`,
+    hutan: `<path d="M20 9l8 11h-4l6 8H10l6-8h-4z" fill="#3f8f5a" stroke="#2c6b42" stroke-width="1.4" stroke-linejoin="round"/><rect x="18.5" y="28" width="3" height="4" fill="#8a5a2b"/>`,
+    salju: `<path d="M8 29l9-15 4 6 3-4 8 13z" fill="#fff" stroke="#6f8fb0" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 22l3-8 3 5" fill="#cfe0f2"/>`,
+};
+export function adventureBadgeSvg(key, px = 34, on = true) {
+    return `<svg width="${px}" height="${px}" viewBox="0 0 40 40" aria-hidden="true"${on ? '' : ' style="filter:grayscale(1);opacity:.35"'}>
+        <circle cx="20" cy="20" r="18" fill="#f6cf4a" stroke="#b7791f" stroke-width="2"/>${BADGE_ICON[key] || ''}</svg>`;
+}
+
 // ---------- Tantangan Bersama (Musim Liburan Tahap 2) ----------
 // Semua siswa mengumpulkan poin bersama selama Musim Liburan (minggu Senin
 // 7, 14, 21, 28 Des = 7 Des - 3 Jan). Poin = poin mingguan biasa (paket guru

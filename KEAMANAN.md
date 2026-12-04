@@ -228,6 +228,10 @@ Koleksi baru `duels/{id}`: `from, fromName, fromLevel, to, toName, toLevel, pack
 - Hapus: hanya admin.
 - Keterbatasan: skor dihitung di perangkat siswa (bisa dipalsukan oleh siswa yang paham teknis); koin tantangan maks. 50 per duel sehingga dampaknya terbatas; duel yang mencurigakan dihapus admin dan koinnya kembali otomatis (koin dihitung ulang dari dokumen duels). Batas 5 tantangan per hari hanya di halaman.
 
+## Uji lencana di profil (setelah memasang aturan terbaru)
+
+`pets/{uid}` boleh berisi `badges` (daftar `pantai`/`hutan`/`salju`, maks. 3). Setiap lencana hanya diterima jika bos peta itu sudah dikalahkan di `users/{uid}.adventure` (`isValidBadges` + `bossDone`). Profil teman hanya membaca `pets` dan hasil mingguan (sudah terbuka untuk anggota), tidak membaca `users` siswa lain.
+
 ## Papan peringkat
 
 - Poin = jumlah jawaban benar dari **paket soal guru** dalam satu minggu (Senin 00.00 – Minggu 23.59 WIB). Satu paket yang dimainkan berkali-kali hanya dihitung hasil terbaiknya. Mulai 30 Nov 2026 setiap paket memberi poin hanya di 2 minggu kalender pertama siswa memainkannya; setelah itu latihan tanpa poin. Keterbatasan (tanpa server): siswa yang sangat paham teknis bisa mencatat "minggu ini" sebagai minggu pertama untuk paket yang sudah lama ia mainkan, tetapi hanya sekali per paket (paling banyak 2 minggu tambahan). Latihan dengan kata sendiri tidak menambah poin.
