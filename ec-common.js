@@ -416,15 +416,18 @@ export const isHolidaySeason = (season) => season === HOLIDAY.season;
 // Progres: users/{uid}.adventure = { <key peta>: [bintang titik 1..n, bintang bos] },
 // tiap angka 0-3 (0 = belum lulus). Aturan isValidAdventure di firestore.rules
 // (key peta dan panjang daftar harus sama dengan di sini).
-// tiers: level paket yang diutamakan untuk soal peta itu (paket tanpa level = 1).
+// tiers: level paket yang diutamakan untuk soal peta itu (paket tanpa level = 1);
+// written: jumlah soal menulis per titik (sisanya pilihan ganda); prize: barang
+// Toko (pets.js) yang didapat saat bos dikalahkan.
 export const ADVENTURE_MAPS = [
-    { key: "pantai", name: "Pantai", stops: 6, tiers: [1, 2] },
+    { key: "pantai", name: "Pantai", stops: 6, tiers: [1, 2], written: [0, 1, 2, 3, 3, 4], boss: "Raja Kepiting", prize: "kacamata-pantai" },
+    { key: "hutan", name: "Hutan", stops: 6, tiers: [2, 3], written: [1, 2, 3, 3, 4, 4], boss: "Burung Hantu Tua", prize: "topi-penjelajah" },
+    { key: "salju", name: "Gunung Salju", stops: 6, tiers: [3, 4, 5], written: [2, 3, 4, 4, 5, 5], boss: "Yeti Salju", prize: "latar-gunung-salju" },
 ];
+// Peta berikutnya terbuka setelah bos peta sebelumnya dikalahkan.
 export const ADVENTURE_STOP_SIZE = 8;   // soal per titik
 export const ADVENTURE_BOSS_SIZE = 12;  // soal bos
 export const ADVENTURE_BOSS_LIVES = 3;  // nyawa bos
-// Soal menulis (arti -> kata Inggris) per titik, sisanya pilihan ganda; makin jauh makin banyak.
-export const ADVENTURE_WRITTEN = [0, 1, 2, 3, 3, 4];
 // Bintang titik: semua benar 3, salah maks. 2 -> 2, minimal separuh benar 1, kurang = belum lulus.
 export function stopStars(correct, total) {
     if (correct >= total) return 3;

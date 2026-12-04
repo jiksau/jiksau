@@ -119,12 +119,18 @@ service cloud.firestore {
     //  - Hadiah (tidak dijual) tidak bisa ditambahkan sendiri; hanya admin
     //    yang memberikannya: topi-santa-emas (Juara 1-3 Musim Liburan),
     //    syal-kembang-api (Tantangan bersama Musim Liburan).
+    //  - Hadiah Peta Petualangan (kacamata-pantai, topi-penjelajah,
+    //    latar-gunung-salju) hanya bisa diambil siswa yang bos peta itu sudah
+    //    dikalahkan (bossDone, dicek dari data adventure yang ikut disimpan).
     //  - Barang Edisi Liburan 2026 hanya bisa ditambahkan (dibeli) antara
     //    1 Des 2026 00.00 dan 3 Jan 2027 23.59 WIB (waktu server). Setelah itu
     //    tetap dimiliki dan boleh dipakai.
     function isValidNewItems(d, old) {
       let added = d.get('items', []).toSet().difference(old.get('items', []).toSet());
       return !added.hasAny(['topi-santa-emas', 'syal-kembang-api'])
+        && (!added.hasAny(['kacamata-pantai']) || bossDone(d, 'pantai'))
+        && (!added.hasAny(['topi-penjelajah']) || bossDone(d, 'hutan'))
+        && (!added.hasAny(['latar-gunung-salju']) || bossDone(d, 'salju'))
         && (!added.hasAny(['topi-santa', 'tanduk-rusa', 'syal-rajut', 'latar-salju', 'latar-kembang-api'])
             || (request.time >= timestamp.date(2026, 11, 30) + duration.value(17, 'h')
                 && request.time < timestamp.date(2027, 1, 3) + duration.value(17, 'h')));
@@ -140,8 +146,15 @@ service cloud.firestore {
     function isValidAdventure(d) {
       return !('adventure' in d)
         || (d.adventure is map
-            && d.adventure.keys().hasOnly(['pantai'])
-            && (!('pantai' in d.adventure) || isStarList(d.adventure.pantai, 7)));
+            && d.adventure.keys().hasOnly(['pantai', 'hutan', 'salju'])
+            && (!('pantai' in d.adventure) || isStarList(d.adventure.pantai, 7))
+            && (!('hutan' in d.adventure) || isStarList(d.adventure.hutan, 7))
+            && (!('salju' in d.adventure) || isStarList(d.adventure.salju, 7)));
+    }
+    // Bos peta sudah dikalahkan (bintang bos = angka ke-7 > 0): syarat hadiah peta.
+    function bossDone(d, key) {
+      return 'adventure' in d && d.adventure is map && key in d.adventure
+        && d.adventure[key] is list && d.adventure[key].size() == 7 && d.adventure[key][6] > 0;
     }
 
     // Kode kelas ada, aktif, dan jenjangnya sama dengan yang dipakai siswa.

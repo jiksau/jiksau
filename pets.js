@@ -141,6 +141,11 @@ export const SHOP_ITEMS = [
     // Hadiah (tidak dijual, harga 0 agar tidak mengurangi saldo): diberikan
     // admin. Siswa tidak bisa menambahkannya sendiri (firestore.rules).
     { id: "topi-santa-emas", slot: "head", name: "Topi Santa emas", price: 0, edition: "liburan-2026", prize: "Hadiah Juara 1–3 Musim Liburan" },
+    // Hadiah Peta Petualangan (petualangan.html): didapat saat bos peta itu
+    // dikalahkan (firestore.rules mengecek progres adventure), tidak dijual.
+    { id: "kacamata-pantai", slot: "face", name: "Kacamata pantai", price: 0, prize: "Hadiah selesai Peta Pantai", prizeTag: "Hadiah petualangan", adventure: "pantai" },
+    { id: "topi-penjelajah", slot: "head", name: "Topi penjelajah", price: 0, prize: "Hadiah selesai Peta Hutan", prizeTag: "Hadiah petualangan", adventure: "hutan" },
+    { id: "latar-gunung-salju", slot: "bg", name: "Latar gunung salju", price: 0, prize: "Hadiah selesai Peta Gunung Salju", prizeTag: "Hadiah petualangan", adventure: "salju" },
     { id: "syal-kembang-api", slot: "neck", name: "Syal kembang api", price: 0, edition: "liburan-2026", prize: "Hadiah Tantangan Bersama, jika target tercapai", prizeTag: "Hadiah bersama" },
 ];
 export const SHOP_SLOTS = [
@@ -178,6 +183,10 @@ function drawHead(id, cx, cy, r) {
         case "topi-santa": return `<g transform="rotate(8 ${cx} ${t})"><path d="M${cx - r * .62} ${t + r * .2}Q${cx - r * .25} ${t - r * 1.05} ${cx + r * .78} ${t - r * .5}Q${cx + r * .3} ${t - r * .38} ${cx + r * .62} ${t + r * .2}z" fill="#d94848" stroke="#3b2f2a" stroke-width="1.6" stroke-linejoin="round"/>
             <rect x="${cx - r * .78}" y="${t + r * .06}" width="${r * 1.56}" height="${r * .3}" rx="${r * .15}" fill="#fbfaf5" ${OUT}/>
             <circle cx="${cx + r * .8}" cy="${t - r * .5}" r="${r * .17}" fill="#fbfaf5" ${OUT}/></g>`;
+        // Topi penjelajah (safari) krem dengan pita hijau
+        case "topi-penjelajah": return `<ellipse cx="${cx}" cy="${t + r * .2}" rx="${r * .95}" ry="${r * .22}" fill="#d9c08a" ${OUT}/>
+            <path d="M${cx - r * .55} ${t + r * .18}Q${cx - r * .5} ${t - r * .55} ${cx} ${t - r * .58}Q${cx + r * .5} ${t - r * .55} ${cx + r * .55} ${t + r * .18}z" fill="#e6d19f" ${OUT}/>
+            <path d="M${cx - r * .53} ${t + r * .02}Q${cx} ${t - r * .08} ${cx + r * .53} ${t + r * .02}l-1 ${r * .14}Q${cx} ${t + r * .06} ${cx - r * .53} ${t + r * .16}z" fill="#3f8f5a"/>`;
         case "topi-santa-emas": return `<g transform="rotate(8 ${cx} ${t})"><path d="M${cx - r * .62} ${t + r * .2}Q${cx - r * .25} ${t - r * 1.05} ${cx + r * .78} ${t - r * .5}Q${cx + r * .3} ${t - r * .38} ${cx + r * .62} ${t + r * .2}z" fill="#f2c23e" stroke="#a87a0f" stroke-width="1.6" stroke-linejoin="round"/>
             <rect x="${cx - r * .78}" y="${t + r * .06}" width="${r * 1.56}" height="${r * .3}" rx="${r * .15}" fill="#fbfaf5" ${OUT}/>
             <circle cx="${cx + r * .8}" cy="${t - r * .5}" r="${r * .17}" fill="#fbfaf5" ${OUT}/></g>` + `<path d="M${cx - r * .1} ${t - r * .3}l1.4 2.9l3.1.4l-2.3 2.1l.6 3.1l-2.8-1.6l-2.8 1.6l.6-3.1l-2.3-2.1l3.1-.4z" fill="#fff6d6"/>`;
@@ -196,6 +205,10 @@ function drawFace(id, cx, ey, gap) {
         case "kacamata-hitam": return lens((x) => `<rect x="${x - gap * .8}" y="${ey - gap * .55}" width="${gap * 1.6}" height="${gap * 1.05}" rx="${gap * .45}" fill="#22262e"/>
             <path d="M${x - gap * .45} ${ey - gap * .25}l${gap * .35} -${gap * .1}" stroke="#fff" stroke-opacity=".6" stroke-width="1.6" stroke-linecap="round"/>`)
             + `<path d="M${cx - gap * .2} ${ey - gap * .25}h${gap * .4}" stroke="#22262e" stroke-width="2.4"/>`;
+        // Kacamata pantai: bingkai jingga, lensa biru laut
+        case "kacamata-pantai": return lens((x) => `<rect x="${x - gap * .82}" y="${ey - gap * .58}" width="${gap * 1.64}" height="${gap * 1.1}" rx="${gap * .3}" fill="#3fa6d9" fill-opacity=".85" stroke="#f08a3c" stroke-width="2.4"/>
+            <path d="M${x - gap * .5} ${ey - gap * .28}l${gap * .4} -${gap * .12}" stroke="#fff" stroke-opacity=".75" stroke-width="1.6" stroke-linecap="round"/>`)
+            + `<path d="M${cx - gap * .2} ${ey - gap * .2}h${gap * .4}" stroke="#f08a3c" stroke-width="2.4"/>`;
         case "kacamata-bintang": return lens((x) => {
                 const R = gap * .95, ri = R * .48;
                 const pts = [...Array(10)].map((_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? ri : R; return `${(x + Math.cos(a) * rr).toFixed(1)},${(ey + Math.sin(a) * rr).toFixed(1)}`; }).join(" ");
@@ -241,6 +254,10 @@ function drawBg(id) {
         case "latar-pantai": return `<defs>${clip}</defs><g clip-path="url(#bgc)"><rect width="120" height="120" fill="#bfe7ff"/>
             <circle cx="28" cy="28" r="10" fill="#ffd36b"/><rect y="76" width="120" height="20" fill="#5fb6e8"/><path d="M0 80q10 -4 20 0t20 0t20 0t20 0t20 0t20 0" stroke="#e9f7ff" stroke-width="2" fill="none"/>
             <path d="M0 96Q60 88 120 96V120H0z" fill="#f3dca5"/></g>`;
+        case "latar-gunung-salju": return `<defs>${clip}</defs><g clip-path="url(#bgc)"><rect width="120" height="120" fill="#cfe4f7"/>
+            <path d="M-4 96L34 42L58 72L80 34L124 96z" fill="#8fa9c4"/><path d="M34 42L26 54L34 51L41 56z M80 34L70 50L80 46L89 52z" fill="#fff"/>
+            <path d="M0 92Q60 82 120 92V120H0z" fill="#f4f8fc"/><path d="M14 92l6 -14l6 14z M96 94l6 -16l6 16z" fill="#3f8f6a"/>
+            <circle cx="22" cy="24" r="1.6" fill="#fff"/><circle cx="58" cy="18" r="1.4" fill="#fff"/><circle cx="100" cy="22" r="1.6" fill="#fff"/></g>`;
         case "latar-malam": return `<defs>${clip}</defs><g clip-path="url(#bgc)"><rect width="120" height="120" fill="#28305a"/>
             <circle cx="92" cy="28" r="10" fill="#fff3c4"/><circle cx="96" cy="25" r="9" fill="#28305a"/>
             ${[[20, 22], [40, 40], [64, 16], [106, 54], [14, 60], [80, 46]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.4" fill="#fff"/>`).join("")}
