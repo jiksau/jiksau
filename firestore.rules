@@ -476,6 +476,43 @@ service cloud.firestore {
     // ---------- Hewan untuk ditampilkan ke siswa lain: pets/{uid} ----------
     // Salinan publik hewan siswa (jenis, nama, barang dipakai) untuk papan
     // peringkat & poster. Ditulis oleh pemiliknya sendiri (siswa, bukan guru).
+    // Tantang Teman (duel.html): penantang membuat duel dengan 10 soal tetap
+    // + skornya; lawan mengisi skornya sekali dalam 3 hari. Hanya kedua pemain
+    // (dan admin) yang bisa membaca. Tidak memengaruhi poin/koin/peringkat.
+    // Batas 5 tantangan per hari dicek di browser.
+    function isValidDuelScore(sc) {
+      return sc is map
+        && sc.keys().hasOnly(['correct', 'total', 'ms'])
+        && sc.total == 10
+        && sc.correct is int && sc.correct >= 0 && sc.correct <= 10
+        && sc.ms is int && sc.ms >= 0 && sc.ms <= 3600000;
+    }
+    match /duels/{duelId} {
+      allow read: if isAdmin()
+        || (isSignedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid));
+      allow create: if isStudent()
+        && request.resource.data.keys().hasOnly(['from', 'fromName', 'fromLevel', 'to', 'toName', 'toLevel', 'packId', 'packTitle', 'words', 'fromScore', 'createdAt'])
+        && request.resource.data.from == request.auth.uid
+        && request.resource.data.to is string
+        && request.resource.data.to != request.auth.uid
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.to))
+        && request.resource.data.fromName is string && request.resource.data.fromName.size() <= 40
+        && request.resource.data.toName is string && request.resource.data.toName.size() <= 40
+        && request.resource.data.packId is string
+        && request.resource.data.packTitle is string && request.resource.data.packTitle.size() <= 80
+        && request.resource.data.words is list && request.resource.data.words.size() == 10
+        && isValidDuelScore(request.resource.data.fromScore)
+        && request.resource.data.createdAt == request.time;
+      allow update: if isStudent()
+        && resource.data.to == request.auth.uid
+        && !('toScore' in resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['toScore', 'doneAt'])
+        && isValidDuelScore(request.resource.data.toScore)
+        && request.resource.data.doneAt == request.time
+        && request.time < resource.data.createdAt + duration.value(3, 'd');
+      allow delete: if isAdmin();
+    }
+
     match /pets/{uid} {
       allow read: if isAdmin() || isMember();
       allow create, update: if isOwner(uid)

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <title>Duel - ExtraCourse</title>
+    <link rel="stylesheet" href="game-ui.css?v=2026-12-04-18">
+    <style>
+        .duel-hero { position: relative; border-radius: 20px; padding: 16px; color: #fff; overflow: hidden; background: linear-gradient(130deg, #6a4fd6, #9b6ff0); box-shadow: 0 6px 18px rgba(16,30,60,.14); }
+        .duel-hero h2 { margin: 0; font-size: 20px; }
+        .duel-hero p { margin: 4px 0 12px; font-size: 13px; opacity: .92; max-width: 70%; }
+        .duel-hero .rec { display: flex; gap: 8px; }
+        .duel-hero .rec span { background: rgba(255,255,255,.2); border-radius: 99px; padding: 3px 10px; font-size: 12px; font-weight: 700; }
+        .duel-hero .vs { position: absolute; right: 10px; top: 12px; width: 96px; height: 70px; }
+        .duel-hero .btn { margin-top: 14px; background: #fff; color: #5b3fc4; border-color: #fff; }
+        .dsec { display: flex; align-items: baseline; justify-content: space-between; margin: 6px 2px 0; }
+        .dsec b { font-size: 15px; font-weight: 800; }
+        .dsec small { color: var(--muted); font-size: 12px; }
+        .dlist { display: grid; gap: 8px; }
+        .dcard { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; color: var(--text); text-decoration: none; }
+        .dcard .who b { display: block; font-size: 14.5px; letter-spacing: .02em; }
+        .dcard .who small { display: block; color: var(--muted); font-size: 12px; margin-top: 1px; }
+        .dcard .act { font-size: 12.5px; font-weight: 800; color: #fff; background: #6a4fd6; border: 0; border-radius: 99px; padding: 6px 12px; cursor: pointer; font-family: inherit; }
+        .dcard .res { font-size: 12.5px; font-weight: 800; border-radius: 99px; padding: 3px 10px; }
+        .res.win { background: var(--ok-soft); color: var(--ok); }
+        .res.lose { background: var(--bad-soft); color: var(--bad); }
+        .res.draw, .res.wait { background: var(--soft); color: var(--muted); }
+        .empty-line { padding: 12px 14px; color: var(--muted); font-size: 13px; background: var(--surface); border: 1px dashed var(--line-strong); border-radius: 14px; }
+        /* Bingkai hewan kecil */
+        .frame { position: relative; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; background: var(--soft); box-shadow: inset 0 0 0 1.5px var(--line-strong); line-height: 0; }
+        .frame .bgf, .frame .pf { position: absolute; inset: 0; }
+        .frame .bgf svg { width: 100%; height: 100%; transform: scale(1.12); }
+        .frame .pf { display: grid; place-items: end center; }
+        .frame .pf svg { width: 90%; height: 90%; }
+        .frame.big { width: 84px; height: 84px; }
+        /* Pilih lawan & paket */
+        .pick { display: grid; gap: 8px; }
+        .pick button { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; text-align: left; padding: 10px 12px; background: var(--surface); border: 1.5px solid var(--line); border-radius: 16px; color: var(--text); cursor: pointer; font-family: inherit; }
+        .pick button.pk { grid-template-columns: 1fr auto; }
+        .pick button b { display: block; font-size: 14.5px; }
+        .pick button small { display: block; color: var(--muted); font-size: 12px; margin-top: 1px; }
+        .pick button .chev { color: var(--muted); }
+        .pick button:disabled { opacity: .5; cursor: default; }
+        .step-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .step-head h2 { margin: 0; font-size: 17px; }
+        .linkbtn { border: 0; background: none; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; padding: 0; }
+        /* Bermain */
+        .tbar { height: 6px; border-radius: 99px; background: var(--soft); overflow: hidden; margin: -6px 0 14px; }
+        .tbar i { display: block; height: 100%; background: #9b6ff0; width: 100%; }
+        /* Hasil berdampingan */
+        .vsbox { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; margin: 10px 0 4px; }
+        .side { display: grid; justify-items: center; gap: 4px; text-align: center; padding: 12px 6px; border-radius: 16px; background: var(--soft); }
+        .side.win { background: var(--ok-soft); box-shadow: inset 0 0 0 2px var(--ok); }
+        .side b { font-size: 14px; letter-spacing: .02em; }
+        .side .sc { font-size: 26px; font-weight: 800; line-height: 1; }
+        .side small { color: var(--muted); font-size: 12px; }
+        .vsword { font-weight: 900; color: #6a4fd6; font-size: 18px; }
+        .crown-w { line-height: 0; height: 18px; }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="gamelist.html" class="back"><svg class="ico" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>Game</a>
+            <h1>Tantang Teman</h1>
+        </div>
+    </header>
+
+    <main class="app">
+        <section id="msg" class="card"><p class="preview-empty" id="msgText">Memuat duel...</p></section>
+
+        <!-- Daftar duel -->
+        <section id="listView" class="stack" hidden>
+            <div class="duel-hero">
+                <svg class="vs" viewBox="0 0 96 70" aria-hidden="true"><circle cx="26" cy="42" r="20" fill="#fff" stroke="#1f2a44" stroke-width="2.5"/><circle cx="70" cy="42" r="20" fill="#ffe08a" stroke="#1f2a44" stroke-width="2.5"/><circle cx="20" cy="40" r="2.5" fill="#1f2a44"/><circle cx="32" cy="40" r="2.5" fill="#1f2a44"/><path d="M21 49q5 4 10 0" stroke="#1f2a44" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="64" cy="40" r="2.5" fill="#1f2a44"/><circle cx="76" cy="40" r="2.5" fill="#1f2a44"/><path d="M65 49q5 4 10 0" stroke="#1f2a44" stroke-width="2.2" fill="none" stroke-linecap="round"/><rect x="34" y="2" width="28" height="18" rx="6" fill="#1f2a44"/><text x="48" y="15.5" font-size="12" font-weight="900" text-anchor="middle" fill="#fff" font-family="inherit">VS</text></svg>
+                <h2>Duel kosakata</h2>
+                <p>Pilih teman dan paket. Kalian menjawab 10 soal yang sama. Paling banyak benar menang, kalau sama: paling cepat.</p>
+                <div class="rec" id="record"></div>
+                <button type="button" class="btn block" id="newBtn">Tantang teman</button>
+            </div>
+            <div class="dsec"><b>Tantangan masuk</b><small>main dalam 3 hari</small></div>
+            <div class="dlist" id="inList"></div>
+            <div class="dsec"><b>Menunggu lawan</b></div>
+            <div class="dlist" id="outList"></div>
+            <div class="dsec"><b>Hasil duel</b></div>
+            <div class="dlist" id="doneList"></div>
+        </section>
+
+        <!-- Pilih lawan -->
+        <section id="oppView" class="stack" hidden>
+            <div class="step-head"><h2>Pilih lawan</h2><button type="button" class="linkbtn" data-back>Batal</button></div>
+            <input class="input" id="oppSearch" placeholder="Cari nama teman" autocomplete="off">
+            <div class="pick" id="oppList"></div>
+        </section>
+
+        <!-- Pilih paket -->
+        <section id="packView" class="stack" hidden>
+            <div class="step-head"><h2>Pilih paket</h2><button type="button" class="linkbtn" id="backOpp">Ganti lawan</button></div>
+            <p class="note" id="packNote" style="margin:0"></p>
+            <div class="pick" id="packList"></div>
+        </section>
+
+        <!-- Bermain -->
+        <section id="play" class="card" hidden>
+            <div class="play-head">
+                <span class="badge" id="progressBadge">1 / 10</span>
+                <span class="badge" id="scoreBadge">0 benar</span>
+            </div>
+            <div class="tbar"><i id="tbar"></i></div>
+            <p class="prompt-label">Arti dari</p>
+            <p class="prompt-word" id="promptWord"></p>
+            <div class="choice-grid" id="choices"></div>
+            <div id="feedback" class="feedback"></div>
+        </section>
+
+        <!-- Hasil -->
+        <section id="done" class="card result" hidden>
+            <div id="doneBody"></div>
+            <p class="note" id="doneSave" style="margin-top:10px"></p>
+            <div class="actions" style="margin-top:16px">
+                <button type="button" class="btn" id="doneBack">Kembali ke duel</button>
+            </div>
+        </section>
+    </main>
+
+    <script type="module">
+        import { getApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        import { getFirestore, collection, query, where, getDocs, addDoc, updateDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+        import "./game-scores.js?v=2026-12-04-18";
+        import { escapeHtml, shortName, levelLabel, weekKeyFor, dayKeyFor } from "./ec-common.js?v=2026-12-04-18";
+        import { shuffled, normalizeAnswer } from "./word-source.js?v=2026-12-04-18";
+        import { choicesFor } from "./daily.js?v=2026-12-04-18";
+        import { loadHistory, computeWeek } from "./weekly-results.js?v=2026-12-04-18";
+        import { tierFor, xpByUser } from "./tiers.js?v=2026-12-04-18";
+        import { petSvg, stageForTier, itemSvg } from "./pets.js?v=2026-12-04-18";
+
+        const $ = (id) => document.getElementById(id);
+        const SIZE = 10, SECONDS = 10, DAILY_LIMIT = 5, EXPIRE_MS = 3 * 86400000;
+        let db;
+        const st = { me: null, packs: [], duels: [], opps: [], pets: {}, xp: {}, opp: null, pack: null, mode: null, duel: null,
+            quiz: [], index: 0, answers: [], ms: 0, qStart: 0, timer: null, waiting: false };
+
+        function show(section) {
+            ["msg", "listView", "oppView", "packView", "play", "done"].forEach((id) => { $(id).hidden = id !== section; });
+            window.scrollTo(0, 0);
+        }
+        const message = (html) => { $("msgText").innerHTML = html; show("msg"); };
+        const NAME = (n) => shortName(n).toUpperCase();
+
+        // Hewan dalam bingkai bulat (latar milik siswa mengisi bingkai)
+        function framed(uid, big = false) {
+            const pet = st.pets[uid];
+            const stage = pet ? stageForTier(tierFor(st.xp[uid] || 0).index) : 0;
+            const wear = stage ? { ...(pet?.equipped || {}) } : {};
+            const bg = wear.bg; delete wear.bg;
+            const size = big ? 84 : 44;
+            return `<div class="frame${big ? ' big' : ''}">${bg ? `<div class="bgf">${itemSvg(bg, size)}</div>` : ''}<div class="pf">${petSvg(pet?.species || 'none', stage, size, 'pet-svg', wear)}</div></div>`;
+        }
+
+        // ---------- Data ----------
+        async function loadDuels() {
+            const uid = st.me.uid;
+            const [a, b] = await Promise.all([
+                getDocs(query(collection(db, "duels"), where("from", "==", uid))),
+                getDocs(query(collection(db, "duels"), where("to", "==", uid))),
+            ]);
+            const byId = new Map();
+            [...a.docs, ...b.docs].forEach((d) => byId.set(d.id, { id: d.id, ...d.data() }));
+            st.duels = [...byId.values()].sort((x, y) => (y.createdAt?.toMillis?.() || 0) - (x.createdAt?.toMillis?.() || 0));
+        }
+        const created = (d) => d.createdAt?.toMillis?.() || Date.now();
+        const expired = (d) => !d.toScore && Date.now() > created(d) + EXPIRE_MS;
+        // Pemenang: lebih banyak benar, sama -> lebih cepat, sama persis -> seri
+        function outcome(d) {
+            const f = d.fromScore, t = d.toScore;
+            if (!t) return null;
+            if (f.correct !== t.correct) return f.correct > t.correct ? "from" : "to";
+            if (f.ms !== t.ms) return f.ms < t.ms ? "from" : "to";
+            return "draw";
+        }
+        const secs = (ms) => `${(ms / 1000).toFixed(1).replace(".", ",")} dtk`;
+
+        // ---------- Daftar ----------
+        function renderList() {
+            const uid = st.me.uid;
+            let win = 0, lose = 0, draw = 0;
+            st.duels.forEach((d) => {
+                const o = outcome(d);
+                if (!o) return;
+                if (o === "draw") draw++;
+                else if ((o === "from") === (d.from === uid)) win++;
+                else lose++;
+            });
+            $("record").innerHTML = `<span>${win} menang</span><span>${lose} kalah</span>${draw ? `<span>${draw} seri</span>` : ''}`;
+            const today = dayKeyFor();
+            const sentToday = st.duels.filter((d) => d.from === uid && dayKeyFor(new Date(created(d))) === today).length;
+            $("newBtn").disabled = sentToday >= DAILY_LIMIT;
+            $("newBtn").textContent = sentToday >= DAILY_LIMIT ? `Batas ${DAILY_LIMIT} tantangan hari ini tercapai` : "Tantang teman";
+
+            const incoming = st.duels.filter((d) => d.to === uid && !d.toScore && !expired(d));
+            $("inList").innerHTML = incoming.length ? incoming.map((d) => {
+                const left = Math.max(1, Math.ceil((created(d) + EXPIRE_MS - Date.now()) / 3600000));
+                return `<div class="dcard">${framed(d.from)}<span class="who"><b>${escapeHtml(d.fromName)}</b><small>${escapeHtml(d.packTitle)} · sisa ${left >= 24 ? Math.ceil(left / 24) + ' hari' : left + ' jam'}</small></span><button type="button" class="act" data-play="${d.id}">Main</button></div>`;
+            }).join('') : '<div class="empty-line">Belum ada tantangan masuk.</div>';
+
+            const waiting = st.duels.filter((d) => d.from === uid && !d.toScore);
+            $("outList").innerHTML = waiting.length ? waiting.map((d) => `<div class="dcard">${framed(d.to)}<span class="who"><b>${escapeHtml(d.toName)}</b><small>${escapeHtml(d.packTitle)} · kamu ${d.fromScore.correct}/10</small></span><span class="res wait">${expired(d) ? 'Kedaluwarsa' : 'Menunggu'}</span></div>`).join('')
+                : '<div class="empty-line">Tidak ada tantangan yang menunggu.</div>';
+
+            const done = st.duels.filter((d) => d.toScore);
+            $("doneList").innerHTML = done.length ? done.slice(0, 20).map((d) => {
+                const mine = d.from === uid, o = outcome(d);
+                const other = mine ? d.to : d.from;
+                const me = mine ? d.fromScore : d.toScore, them = mine ? d.toScore : d.fromScore;
+                const res = o === "draw" ? ['draw', 'Seri'] : (o === "from") === mine ? ['win', 'Menang'] : ['lose', 'Kalah'];
+                return `<button type="button" class="dcard" data-see="${d.id}" style="font:inherit;text-align:left;cursor:pointer">${framed(other)}<span class="who"><b>${escapeHtml(mine ? d.toName : d.fromName)}</b><small>${me.correct}–${them.correct} · ${escapeHtml(d.packTitle)}</small></span><span class="res ${res[0]}">${res[1]}</span></button>`;
+            }).join('') : '<div class="empty-line">Belum ada duel yang selesai.</div>';
+            show("listView");
+        }
+
+        // ---------- Buat tantangan ----------
+        function renderOpps() {
+            const q = normalizeAnswer($("oppSearch").value);
+            const list = st.opps.filter((o) => !q || normalizeAnswer(o.name).includes(q));
+            $("oppList").innerHTML = list.length ? list.map((o) => `<button type="button" data-opp="${o.uid}">${framed(o.uid)}<span><b>${escapeHtml(NAME(o.name))}</b><small>${escapeHtml(levelLabel(o.level) || '-')}</small></span><span class="chev">›</span></button>`).join('')
+                : '<div class="empty-line">Tidak ada teman yang cocok. Lawan yang muncul adalah teman yang aktif bermain beberapa minggu terakhir.</div>';
+        }
+        function renderPacks() {
+            $("packNote").textContent = `Lawan: ${NAME(st.opp.name)} · pilih paket kosakata (minimal 4 kata)`;
+            const ok = st.packs.filter((p) => (p.items || []).length >= 4);
+            $("packList").innerHTML = ok.length ? ok.map((p) => `<button type="button" class="pk" data-pack="${p.id}"><span><b>${escapeHtml(p.title)}</b><small>${(p.items || []).length} kata${p.tier ? ` · Level ${p.tier}` : ''}</small></span><span class="chev">›</span></button>`).join('')
+                : '<div class="empty-line">Belum ada paket kosakata untuk jenjangmu.</div>';
+            show("packView");
+        }
+        // 10 soal tetap dari paket: kata + 4 pilihan (sama persis untuk kedua pemain)
+        function buildWords(pack) {
+            const pool = [], seen = new Set();
+            (pack.items || []).forEach((it) => {
+                const k = normalizeAnswer(it.q);
+                if (!k || !it.a || seen.has(k)) return;
+                seen.add(k); pool.push({ q: it.q, a: it.a });
+            });
+            let words = shuffled(pool);
+            while (words.length < SIZE) words = words.concat(shuffled(pool));
+            return words.slice(0, SIZE).map((w) => ({ q: w.q, a: w.a, o: choicesFor(w, pool) }));
+        }
+
+        // ---------- Bermain (10 detik per soal) ----------
+        function startPlay(words, mode, duel = null) {
+            Object.assign(st, { quiz: words, mode, duel, index: 0, answers: [], ms: 0 });
+            show("play");
+            renderQ();
+        }
+        function renderQ() {
+            const w = st.quiz[st.index];
+            st.waiting = false;
+            $("progressBadge").textContent = `${st.index + 1} / ${SIZE}`;
+            $("scoreBadge").textContent = `${st.answers.filter(Boolean).length} benar`;
+            $("promptWord").textContent = w.q;
+            $("feedback").textContent = ""; $("feedback").className = "feedback";
+            $("choices").innerHTML = w.o.map((t, i) => `<button type="button" class="choice" data-i="${i}"><span class="key">${i + 1}</span><span class="t">${escapeHtml(t)}</span></button>`).join("");
+            st.qStart = performance.now();
+            const bar = $("tbar");
+            bar.style.transition = "none"; bar.style.width = "100%";
+            requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = `width ${SECONDS}s linear`; bar.style.width = "0%"; }));
+            clearTimeout(st.timer);
+            st.timer = setTimeout(() => answer(-1), SECONDS * 1000);
+        }
+        function answer(i) {
+            if (st.waiting) return;
+            st.waiting = true;
+            clearTimeout(st.timer);
+            const w = st.quiz[st.index];
+            const used = Math.min(SECONDS * 1000, Math.round(performance.now() - st.qStart));
+            st.ms += i < 0 ? SECONDS * 1000 : used;
+            const right = w.o.indexOf(w.a), ok = i === right;
+            st.answers.push(ok);
+            document.querySelectorAll("#choices .choice").forEach((b, j) => {
+                b.disabled = true;
+                if (j === right) b.classList.add("is-ok"); else if (j === i) b.classList.add("is-bad");
+            });
+            $("tbar").style.transition = "none";
+            $("feedback").className = "feedback " + (ok ? "ok" : "bad");
+            $("feedback").textContent = ok ? "Benar!" : i < 0 ? `Waktu habis. Jawaban: ${w.a}` : `Jawaban: ${w.a}`;
+            setTimeout(() => { st.index++; st.index >= SIZE ? finish() : renderQ(); }, ok ? 650 : 1300);
+        }
+
+        // ---------- Selesai ----------
+        async function finish() {
+            const score = { correct: st.answers.filter(Boolean).length, total: SIZE, ms: Math.round(st.ms) };
+            $("doneSave").textContent = "Menyimpan...";
+            if (st.mode === "send") {
+                $("doneBody").innerHTML = `<div class="big">${score.correct}/${SIZE}</div><p class="sub">benar · ${secs(score.ms)}</p><p class="note" style="margin-top:10px">Tantangan dikirim ke <b>${escapeHtml(NAME(st.opp.name))}</b> · hasilnya muncul setelah ia bermain (maks. 3 hari).</p>`;
+                show("done");
+                try {
+                    await addDoc(collection(db, "duels"), {
+                        from: st.me.uid, fromName: NAME(st.me.name), fromLevel: st.me.level || null,
+                        to: st.opp.uid, toName: NAME(st.opp.name), toLevel: st.opp.level || null,
+                        packId: st.pack.id, packTitle: String(st.pack.title).slice(0, 80),
+                        words: st.quiz, fromScore: score, createdAt: serverTimestamp(),
+                    });
+                    $("doneSave").textContent = "Tantangan terkirim.";
+                } catch (e) {
+                    console.error(e);
+                    $("doneSave").textContent = "Tantangan gagal dikirim. Periksa internet lalu coba lagi.";
+                }
+            } else {
+                const d = st.duel;
+                d.toScore = score;
+                renderResult(d);
+                try {
+                    await updateDoc(doc(db, "duels", d.id), { toScore: score, doneAt: serverTimestamp() });
+                    $("doneSave").textContent = "Hasil tersimpan.";
+                } catch (e) {
+                    console.error(e);
+                    d.toScore = null;
+                    $("doneSave").textContent = "Hasil gagal disimpan (mungkin tantangan sudah kedaluwarsa).";
+                }
+            }
+            await loadDuels().catch(() => {});
+        }
+        function renderResult(d) {
+            const o = outcome(d), uid = st.me.uid, mine = d.from === uid;
+            const myWin = o !== "draw" && (o === "from") === mine;
+            const crown = `<svg width="26" height="18" viewBox="0 0 44 30" aria-hidden="true"><path d="M4 26 L2 8 L13 16 L22 2 L31 16 L42 8 L40 26z" fill="#f6cf4a" stroke="#b7791f" stroke-width="2" stroke-linejoin="round"/></svg>`;
+            const side = (who, name, sc, w) => `<div class="side${w ? ' win' : ''}"><div class="crown-w">${w ? crown : ''}</div>${framed(who, true)}<b>${escapeHtml(name)}</b><span class="sc">${sc.correct}/10</span><small>${secs(sc.ms)}</small></div>`;
+            $("doneBody").innerHTML = `<div class="big" style="font-size:28px">${o === "draw" ? "Seri!" : myWin ? "Kamu menang!" : "Kamu kalah"}</div>
+                <p class="sub">${escapeHtml(d.packTitle)}</p>
+                <div class="vsbox">${side(d.from, d.fromName, d.fromScore, o === "from")}<span class="vsword">VS</span>${side(d.to, d.toName, d.toScore, o === "to")}</div>
+                ${o !== "draw" && d.fromScore.correct === d.toScore.correct ? '<p class="note">Benarnya sama, pemenang ditentukan dari waktu tercepat.</p>' : ''}`;
+            $("doneSave").textContent = "";
+            show("done");
+        }
+
+        // ---------- Mulai ----------
+        (async () => {
+            try {
+                const me = await window.loadMyProfile();
+                if (!me) return message('Masuk dulu untuk bermain duel. <a href="index.html">Masuk</a>');
+                if (me.role === "Guru") return message("Duel hanya untuk siswa.");
+                db = getFirestore(getApp());
+                st.me = { uid: me.uid, name: me.name || "Siswa", level: me.level || null };
+                const [res, weeks, now, petsSnap] = await Promise.all([
+                    window.loadQuestionPacks("kosakata"), loadHistory(), computeWeek(weekKeyFor()).catch(() => []),
+                    getDocs(collection(db, "pets")).catch(() => ({ docs: [] })),
+                ]);
+                st.packs = res.status === "ok" ? [...new Map(res.packs.map((p) => [p.id, p])).values()] : [];
+                st.xp = xpByUser(weeks, now);
+                st.pets = Object.fromEntries(petsSnap.docs.map((d) => [d.id, d.data()]));
+                // Lawan: siswa yang punya poin di 4 minggu terakhir atau minggu ini
+                const opp = new Map();
+                [{ ranking: now }, ...weeks.slice(0, 4)].forEach((w) => (w.ranking || []).forEach((r) => {
+                    if (r.uid !== me.uid && !opp.has(r.uid)) opp.set(r.uid, { uid: r.uid, name: r.name || "Siswa", level: r.level || null });
+                }));
+                st.opps = [...opp.values()].sort((a, b) => NAME(a.name).localeCompare(NAME(b.name), "id"));
+                await loadDuels();
+                renderList();
+            } catch (e) {
+                console.error(e);
+                message(`Duel gagal dimuat: ${escapeHtml(e.message)}`);
+            }
+        })();
+
+        $("newBtn").addEventListener("click", () => { $("oppSearch").value = ""; renderOpps(); show("oppView"); });
+        $("oppSearch").addEventListener("input", renderOpps);
+        document.querySelectorAll("[data-back]").forEach((b) => b.addEventListener("click", renderList));
+        $("backOpp").addEventListener("click", () => { renderOpps(); show("oppView"); });
+        $("oppList").addEventListener("click", (e) => {
+            const b = e.target.closest("[data-opp]");
+            if (!b) return;
+            st.opp = st.opps.find((o) => o.uid === b.dataset.opp);
+            renderPacks();
+        });
+        $("packList").addEventListener("click", (e) => {
+            const b = e.target.closest("[data-pack]");
+            if (!b) return;
+            st.pack = st.packs.find((p) => p.id === b.dataset.pack);
+            startPlay(buildWords(st.pack), "send");
+        });
+        $("inList").addEventListener("click", (e) => {
+            const b = e.target.closest("[data-play]");
+            if (!b) return;
+            const d = st.duels.find((x) => x.id === b.dataset.play);
+            if (d) startPlay(d.words, "answer", d);
+        });
+        $("doneList").addEventListener("click", (e) => {
+            const b = e.target.closest("[data-see]");
+            if (!b) return;
+            const d = st.duels.find((x) => x.id === b.dataset.see);
+            if (d) renderResult(d);
+        });
+        $("choices").addEventListener("click", (e) => {
+            const b = e.target.closest(".choice");
+            if (b) answer(Number(b.dataset.i));
+        });
+        document.addEventListener("keydown", (e) => {
+            if ($("play").hidden || st.waiting || e.ctrlKey || e.metaKey || e.altKey) return;
+            const n = Number(e.key);
+            if (n >= 1 && n <= 4) answer(n - 1);
+        });
+        $("doneBack").addEventListener("click", renderList);
+    </script>
+    <script type="module" src="dekorasi.js?v=2026-12-04-18"></script>
+</body>
+</html>

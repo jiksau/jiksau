@@ -218,6 +218,15 @@ Aturan ini digabung dengan aturan batas 2 minggu: tempel **sekali** (29 Nov). At
 - [ ] 4 Jan setelah 01.00: admin membuka `admin.html` → konsol "Hadiah Juara Musim Liburan diberikan ke n siswa"; juara 1–3 melihat Topi Santa emas "Dimiliki" di Toko (saldo tidak berkurang); rekap 4 Jan: "Juara Musim Liburan" + "Hadiahmu: Topi Santa emas"
 - [ ] HP & PC, mode terang & gelap: tanda Beranda, kartu musim, kartu Toko rapi
 
+## Uji Duel / Tantang Teman (setelah memasang aturan terbaru)
+
+Koleksi baru `duels/{id}`: `from, fromName, fromLevel, to, toName, toLevel, packId, packTitle, words (10), fromScore {correct,total,ms}, createdAt` lalu `toScore, doneAt`.
+- Baca: hanya penantang, lawan, atau admin.
+- Buat: hanya siswa atas nama sendiri, lawan harus akun lain yang ada, tepat 10 soal, skor 0–10 dan waktu 0–60 menit, `createdAt` = waktu server.
+- Ubah: hanya lawan, sekali saja (hanya `toScore` + `doneAt`), paling lambat 3 hari setelah dibuat.
+- Hapus: hanya admin.
+- Keterbatasan: skor dihitung di perangkat siswa (bisa dipalsukan oleh siswa yang paham teknis); tidak ada poin/koin sehingga dampaknya kecil. Batas 5 tantangan per hari hanya di halaman.
+
 ## Papan peringkat
 
 - Poin = jumlah jawaban benar dari **paket soal guru** dalam satu minggu (Senin 00.00 – Minggu 23.59 WIB). Satu paket yang dimainkan berkali-kali hanya dihitung hasil terbaiknya. Mulai 30 Nov 2026 setiap paket memberi poin hanya di 2 minggu kalender pertama siswa memainkannya; setelah itu latihan tanpa poin. Keterbatasan (tanpa server): siswa yang sangat paham teknis bisa mencatat "minggu ini" sebagai minggu pertama untuk paket yang sudah lama ia mainkan, tetapi hanya sekali per paket (paling banyak 2 minggu tambahan). Latihan dengan kata sendiri tidak menambah poin.
