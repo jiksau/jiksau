@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="game-ui.css?v=2026-12-04-4">
+    <link rel="stylesheet" href="game-ui.css?v=2026-12-04-6">
     <style>
         body { visibility: hidden; } /* Tampil setelah login terverifikasi */
 
@@ -74,25 +74,41 @@
         #myRank:empty { display: none; }
 
         /* Podium */
-        .podium { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; align-items: end; margin-top: 8px; }
+        /* Podium lengkung 2D: puncak setengah lingkaran, hewan dalam bingkai bulat di dalamnya */
+        .podium { display: grid; grid-template-columns: 1fr 1.18fr 1fr; gap: 8px; align-items: end; margin-top: 30px; }
         .podium:empty { display: none; }
-        .pod { text-align: center; min-width: 0; }
-        .pod .medal { font-size: 28px; line-height: 1; }
-        .pod .name { font-weight: 700; font-size: 14.5px; margin: 6px 0 2px; overflow-wrap: anywhere; }
-        .pod .lv { margin: 2px 0 2px; }
-        .pod .lv .lb-tag { margin: 0; }
-        .pod .pts { font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
-        .pod .block { border-radius: 12px 12px 0 0; color: #fff; font-weight: 700; font-size: 22px; display: flex; align-items: flex-start; justify-content: center; padding-top: 8px; }
-        .pod.p1 .block { height: 92px; }
-        .pod.p2 .block { height: 68px; }
-        .pod.p3 .block { height: 52px; }
-        .pod .block.r1 { background: linear-gradient(180deg, #f2c94c, #d9a21b); }
-        .pod .block.r2 { background: linear-gradient(180deg, #c9d2cd, #9aa6a0); }
-        .pod .block.r3 { background: linear-gradient(180deg, #e3a67a, #c0763f); }
-        .pod .name { letter-spacing: .02em; }
-        .pod .you { display: inline-block; margin-top: 6px; padding: 1px 8px; border-radius: 99px; background: var(--accent); color: var(--accent-ink); font-size: 10.5px; font-weight: 700; }
-        .pod .you + .name { margin-top: 3px; }
+        .pod { position: relative; min-width: 0; text-align: center; }
+        .pod .arch { --c: #c9d2cd; --d: #98a49e; --s: #f1f4f2; --ink: #34403b;
+            display: flex; flex-direction: column; align-items: center; background: var(--c); border-radius: 999px 999px 10px 10px; padding: 7px 4px 12px; position: relative; }
+        .pod .arch.r1 { --c: #f2c23e; --d: #c9971b; --s: #fff3c4; --ink: #4a3510; }
+        .pod .arch.r3 { --c: #e3a67a; --d: #b86f3c; --s: #fbe7d8; --ink: #4e2b12; }
+        .pod.p1 .arch { min-height: 236px; }
+        .pod.p2 .arch { min-height: 200px; }
+        .pod.p3 .arch { min-height: 182px; }
+        .pod .frame { width: calc(100% - 6px); aspect-ratio: 1; max-width: 108px; }
+        .pod .num { font-size: 28px; font-weight: 800; line-height: 1; color: var(--d); margin-top: 6px; font-variant-numeric: tabular-nums; }
+        .pod .name { font-weight: 700; font-size: 13.5px; color: var(--ink); margin: 3px 0 0; overflow-wrap: anywhere; letter-spacing: .02em; line-height: 1.25; display: flex; align-items: center; justify-content: center; gap: 3px; flex-wrap: wrap; }
+        .pod.p2 .name, .pod.p3 .name { font-size: 12.5px; }
+        .pod .lv { margin: 3px 0 0; }
+        .pod .lv .lb-tag { margin: 0; background: rgba(255,255,255,.55); color: var(--ink); }
+        .pod .pts { font-size: 12px; color: var(--ink); opacity: .85; margin-top: 2px; }
+        .pod .you { display: inline-block; margin-top: 5px; padding: 1px 8px; border-radius: 99px; background: var(--accent); color: var(--accent-ink); font-size: 10.5px; font-weight: 700; }
+        .pod .crown { position: absolute; top: -24px; left: 50%; transform: translateX(-50%) rotate(-6deg); z-index: 2; line-height: 0; }
         .pod.blank { visibility: hidden; }
+        /* Bingkai bulat hewan: latar milik siswa, atau warna lembut sesuai peringkat */
+        .frame { position: relative; border-radius: 50%; overflow: hidden; background: var(--s, var(--soft)); box-shadow: inset 0 0 0 2px rgba(0,0,0,.06); line-height: 0; }
+        .frame .bgf, .frame .pf { position: absolute; inset: 0; }
+        .frame .bgf svg { width: 100%; height: 100%; transform: scale(1.12); }
+        .frame .pf { display: grid; place-items: end center; }
+        .frame .pf svg { width: 90%; height: 90%; }
+        /* Dekorasi Musim Liburan (kelas body dari dekorasi.js): topi salju di puncak podium; kilau emas saat Tahun Baru */
+        /* Latar panggung Musim Liburan di belakang podium (kelas body dari dekorasi.js):
+           1-30 Des langit malam bersalju, 31 Des-3 Jan langit kembang api Tahun Baru. Di luar event polos. */
+        body.deco-liburan .podium, body.deco-tahunbaru .podium { position: relative; padding: 70px 10px 0; border-radius: var(--radius); overflow: hidden;
+            background-size: cover; background-position: center bottom; }
+        body.deco-liburan .podium { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20400%20300%27%20preserveAspectRatio%3D%27xMidYMax%20slice%27%3E%20%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%231d2d5c%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%2333528f%27/%3E%3C/linearGradient%3E%3C/defs%3E%20%3Crect%20width%3D%27400%27%20height%3D%27300%27%20fill%3D%27url%28%23g%29%27/%3E%20%3Ccircle%20cx%3D%27352%27%20cy%3D%2734%27%20r%3D%2716%27%20fill%3D%27%23fdf6d8%27/%3E%3Ccircle%20cx%3D%27359%27%20cy%3D%2729%27%20r%3D%2714%27%20fill%3D%27%231f305f%27/%3E%20%3Cg%20fill%3D%27%23fff%27%3E%3Ccircle%20cx%3D%2730%27%20cy%3D%2730%27%20r%3D%272%27/%3E%3Ccircle%20cx%3D%2780%27%20cy%3D%2770%27%20r%3D%271.6%27/%3E%3Ccircle%20cx%3D%27140%27%20cy%3D%2724%27%20r%3D%272.2%27/%3E%3Ccircle%20cx%3D%27200%27%20cy%3D%2760%27%20r%3D%271.5%27/%3E%3Ccircle%20cx%3D%27250%27%20cy%3D%2720%27%20r%3D%271.8%27/%3E%3Ccircle%20cx%3D%27290%27%20cy%3D%2796%27%20r%3D%271.6%27/%3E%3Ccircle%20cx%3D%27370%27%20cy%3D%27110%27%20r%3D%272%27/%3E%3Ccircle%20cx%3D%2750%27%20cy%3D%27120%27%20r%3D%271.8%27/%3E%3Ccircle%20cx%3D%27110%27%20cy%3D%27150%27%20r%3D%271.4%27/%3E%3Ccircle%20cx%3D%27360%27%20cy%3D%27170%27%20r%3D%271.6%27/%3E%3Ccircle%20cx%3D%2720%27%20cy%3D%27190%27%20r%3D%271.5%27/%3E%3Ccircle%20cx%3D%27170%27%20cy%3D%27110%27%20r%3D%271.3%27/%3E%3C/g%3E%20%3Cpath%20d%3D%27M-10%20210%20Q60%20170%20130%20200%20T270%20190%20T410%20200%20V300%20H-10z%27%20fill%3D%27%23c9d9ee%27/%3E%20%3Cpath%20d%3D%27M-10%20240%20Q80%20205%20180%20232%20T410%20226%20V300%20H-10z%27%20fill%3D%27%23eef4fb%27/%3E%20%3Cg%20fill%3D%27%232f6f55%27%3E%3Cpath%20d%3D%27M24%20214l12%20-30l12%2030z%27/%3E%3Cpath%20d%3D%27M356%20206l11%20-28l11%2028z%27/%3E%3Cpath%20d%3D%27M332%20214l9%20-22l9%2022z%27/%3E%3C/g%3E%20%3Cg%20fill%3D%27%23fff%27%3E%3Cpath%20d%3D%27M30%20200l6%20-12l6%2012z%27/%3E%3Cpath%20d%3D%27M361%20193l6%20-12l6%2012z%27/%3E%3C/g%3E%20%3C/svg%3E"); }
+        body.deco-tahunbaru .podium { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20400%20300%27%20preserveAspectRatio%3D%27xMidYMax%20slice%27%3E%20%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23141a3d%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%232b2f6b%27/%3E%3C/linearGradient%3E%3C/defs%3E%20%3Crect%20width%3D%27400%27%20height%3D%27300%27%20fill%3D%27url%28%23g%29%27/%3E%20%3Cg%20stroke-width%3D%273%27%20stroke-linecap%3D%27round%27%3E%20%3Cg%20stroke%3D%27%23f6cf4a%27%20transform%3D%27translate%2864%2044%29%20scale%28.8%29%27%3E%3Cpath%20d%3D%27M0%20-26V-10M0%2026V10M-26%200H-10M26%200H10M-18%20-18l10%2010M18%2018l-10%20-10M-18%2018l10%20-10M18%20-18l-10%2010%27/%3E%3C/g%3E%20%3Cg%20stroke%3D%27%23f28bb0%27%20transform%3D%27translate%28338%2046%29%20scale%28.8%29%27%3E%3Cpath%20d%3D%27M0%20-22V-8M0%2022V8M-22%200H-8M22%200H8M-15%20-15l8%208M15%2015l-8%20-8M-15%2015l8%20-8M15%20-15l-8%208%27/%3E%3C/g%3E%20%3Cg%20stroke%3D%27%239fd4ff%27%20transform%3D%27translate%28270%2026%29%27%3E%3Cpath%20d%3D%27M0%20-14V-5M0%2014V5M-14%200H-5M14%200H5%27/%3E%3C/g%3E%20%3C/g%3E%20%3Cg%20fill%3D%27%23fff%27%20opacity%3D%27.8%27%3E%3Ccircle%20cx%3D%27130%27%20cy%3D%2740%27%20r%3D%271.6%27/%3E%3Ccircle%20cx%3D%27260%27%20cy%3D%27100%27%20r%3D%271.4%27/%3E%3Ccircle%20cx%3D%2730%27%20cy%3D%27150%27%20r%3D%271.5%27/%3E%3Ccircle%20cx%3D%27380%27%20cy%3D%27140%27%20r%3D%271.6%27/%3E%3Ccircle%20cx%3D%27160%27%20cy%3D%27120%27%20r%3D%271.2%27/%3E%3C/g%3E%20%3Cpath%20d%3D%27M-10%20230%20Q100%20200%20200%20226%20T410%20220%20V300%20H-10z%27%20fill%3D%27%233a3f86%27/%3E%20%20%3C/svg%3E"); }
+        body.deco-liburan .podium .crown, body.deco-tahunbaru .podium .crown { top: -22px; }
 
         /* Daftar */
         #list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
@@ -106,8 +122,7 @@
         #list .pts { font-weight: 700; color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
         #list .row.me { background: var(--accent-soft); box-shadow: inset 4px 0 0 var(--accent); }
         #list .ava { width: 40px; height: 40px; line-height: 0; }
-        .pod .pet { height: 64px; line-height: 0; margin: 0 auto -6px; position: relative; z-index: 1; }
-        .pod .pet:empty { height: 0; }
+        #list .ava .frame { width: 40px; height: 40px; --s: var(--soft); box-shadow: inset 0 0 0 1.5px var(--line-strong); }
         #list .gap { text-align: center; color: var(--muted); letter-spacing: 4px; padding: 4px 0; border-top: 1px solid var(--line); }
         #list .empty-state { text-align: center; color: var(--muted); padding: 28px 12px; }
 
@@ -194,21 +209,20 @@
         .poster .title { font-size: 44px; font-weight: 800; line-height: 1.05; letter-spacing: -1px; margin: 4px 0 10px; }
         .poster .sub { font-size: 15px; font-weight: 500; opacity: .95; }
         .poster .sub b { background: rgba(255,255,255,.2); padding: 2px 10px; border-radius: 999px; margin-right: 6px; }
-        .poster .ppodium { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; align-items: end; margin: 12px 0 10px; }
-        .poster .ppod { text-align: center; min-width: 0; }
-        .poster .ppod .m { font-size: 30px; line-height: 1; }
-        .poster .ppod .n { font-size: 16px; font-weight: 700; margin: 6px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .poster .ppod .p { font-size: 13px; opacity: .9; margin-bottom: 6px; }
-        .poster .ppod .b { border-radius: 14px 14px 0 0; display: flex; justify-content: center; padding-top: 8px; font-size: 26px; font-weight: 800; color: rgba(255,255,255,.95); }
-        .poster .ppod.p1 .b { height: 80px; }
-        .poster .ppod.p2 .b { height: 58px; }
-        .poster .ppod.p3 .b { height: 44px; }
-        .poster .ppod .b.r1 { background: linear-gradient(180deg, #f6d36b, #d9a21b); }
-        .poster .ppod .b.r2 { background: linear-gradient(180deg, #e3e8e5, #a3aea8); }
-        .poster .ppod .b.r3 { background: linear-gradient(180deg, #edb88f, #c0763f); }
+        .poster .ppodium { display: grid; grid-template-columns: 1fr 1.18fr 1fr; gap: 12px; align-items: end; margin: 22px 0 10px; }
+        .poster .ppod { position: relative; text-align: center; min-width: 0; }
+        .poster .ppod .arch { --c: #e3e8e5; --d: #8f9a94; --s: #f4f6f5; --ink: #2f3a35; display: flex; flex-direction: column; align-items: center; background: var(--c); border-radius: 999px 999px 10px 10px; padding: 6px 4px 8px; color: var(--ink); }
+        .poster .ppod .arch.r1 { --c: #f6d36b; --d: #b7860f; --s: #fff3c4; --ink: #4a3510; }
+        .poster .ppod .arch.r3 { --c: #edb88f; --d: #a8602c; --s: #fbe7d8; --ink: #4e2b12; }
+        .poster .ppod.p1 .arch { min-height: 190px; }
+        .poster .ppod.p2 .arch { min-height: 160px; }
+        .poster .ppod.p3 .arch { min-height: 146px; }
+        .poster .ppod .frame { width: calc(100% - 4px); aspect-ratio: 1; max-width: 96px; }
+        .poster .ppod .num { font-size: 24px; font-weight: 800; line-height: 1; color: var(--d); margin-top: 4px; }
+        .poster .ppod .n { font-size: 15px; font-weight: 700; margin: 3px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+        .poster .ppod .p { font-size: 12px; opacity: .9; }
+        .poster .ppod .crown { position: absolute; top: -22px; left: 50%; transform: translateX(-50%) rotate(-6deg); line-height: 0; z-index: 2; }
         .poster .ppod.blank { visibility: hidden; }
-        .poster .ppod .pt { height: 56px; line-height: 0; margin-bottom: -8px; position: relative; z-index: 1; }
-        .poster .ppod .pt:empty { height: 0; }
         .poster .plist { background: rgba(255,255,255,.12); border-radius: 16px; padding: 8px 14px; flex: 1; display: flex; flex-direction: column; justify-content: flex-start; }
         .poster .prow { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; font-size: 15px; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,.12); }
         .poster .prow:last-child { border-bottom: none; }
@@ -217,7 +231,7 @@
         .poster .prow .p { font-weight: 700; }
         .poster .prow .lv { display: inline-block; min-width: 40px; text-align: center; font-size: 11px; font-weight: 700; background: rgba(255,255,255,.2); border-radius: 999px; padding: 1px 8px; margin-right: 8px; vertical-align: 1px; }
         .poster .prow .n, .poster .ppod .n { letter-spacing: .03em; }
-        .poster .ppod .lv { font-size: 11px; font-weight: 700; opacity: .9; }
+        .poster .prow .r svg { vertical-align: -5px; }
         .poster .pempty { margin: auto; text-align: center; font-size: 16px; opacity: .9; }
         .poster .foot { display: flex; justify-content: center; align-items: center; margin-top: 14px; font-size: 12px; opacity: .95; }
         .poster .foot b { font-size: 14px; }
@@ -301,10 +315,10 @@
             weekKeyFor, previousWeekKey, weekEndMs, weekRangeLabel, shortName, weeklyPoints,
             rankPlayers, levelRanking, seasonKeyFor, seasonWeeks, seasonName as seasonNameOf, seasonRangeLabel, seasonRanking,
             isHolidaySeason, isHolidayTime
-        } from "./ec-common.js?v=2026-12-04-4";
-        import { loadHistory, archiveFinishedWeeks, loadSeasonWeeks, computeWeek } from "./weekly-results.js?v=2026-12-04-4";
-        import { tierFor, xpByUser, tierBadge } from "./tiers.js?v=2026-12-04-4";
-        import { petSvg, stageForTier, publicPet } from "./pets.js?v=2026-12-04-4";
+        } from "./ec-common.js?v=2026-12-04-6";
+        import { loadHistory, archiveFinishedWeeks, loadSeasonWeeks, computeWeek } from "./weekly-results.js?v=2026-12-04-6";
+        import { tierFor, xpByUser, tierBadge } from "./tiers.js?v=2026-12-04-6";
+        import { petSvg, stageForTier, publicPet, itemSvg } from "./pets.js?v=2026-12-04-6";
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -523,8 +537,21 @@
             const stage = pet ? stageForTier(tierFor(state.xp?.[r.uid] || 0).index) : 0;
             return petSvg(pet?.species || 'none', stage, size, 'pet-svg', stage ? pet?.equipped : {});
         };
+        // Hewan dalam bingkai bulat: latar milik siswa mengisi bingkai (tanpa latar = warna lembut)
+        const framedPet = (r, size) => {
+            if (!state.pets) return '<div class="frame"></div>';
+            const pet = state.pets[r.uid];
+            const stage = pet ? stageForTier(tierFor(state.xp?.[r.uid] || 0).index) : 0;
+            const wear = stage ? { ...(pet?.equipped || {}) } : {};
+            const bg = wear.bg;
+            delete wear.bg;
+            return `<div class="frame">${bg ? `<div class="bgf">${itemSvg(bg, size)}</div>` : ''}<div class="pf">${petSvg(pet?.species || 'none', stage, size, 'pet-svg', wear)}</div></div>`;
+        };
+        const CROWN = `<svg width="38" height="27" viewBox="0 0 44 30" aria-hidden="true"><path d="M4 26 L2 8 L13 16 L22 2 L31 16 L42 8 L40 26z" fill="#f6cf4a" stroke="#b7791f" stroke-width="2" stroke-linejoin="round"/><circle cx="22" cy="17" r="3" fill="#d94848"/><circle cx="11" cy="21" r="1.8" fill="#3f6fd8"/><circle cx="33" cy="21" r="1.8" fill="#3f6fd8"/></svg>`;
         const tierOf = (r) => state.xp ? tierBadge(tierFor(state.xp[r.uid] || 0), 18) : '';
-        const medal = (rank) => ({ 1: '🥇', 2: '🥈', 3: '🥉' }[rank] || '');
+        // Medali gambar (bukan emoji, agar sama di semua HP)
+        const MEDAL_C = { 1: ['#f6cf4a', '#b7791f'], 2: ['#dfe5e2', '#8f9a94'], 3: ['#eab08a', '#a8602c'] };
+        const medal = (rank) => MEDAL_C[rank] ? `<svg class="medal-ico" width="20" height="24" viewBox="0 0 20 24" aria-label="Peringkat ${rank}"><path d="M5 0h4l3 8H8z" fill="#3f6fd8"/><path d="M15 0h-4L8 8h4z" fill="#d94848"/><circle cx="10" cy="15" r="7.5" fill="${MEDAL_C[rank][0]}" stroke="${MEDAL_C[rank][1]}" stroke-width="1.5"/><text x="10" y="18.6" text-anchor="middle" font-size="9.5" font-weight="800" fill="${MEDAL_C[rank][1]}" font-family="inherit">${rank}</text></svg>` : '';
 
         function render() {
             const list = state.ranking;
@@ -572,12 +599,12 @@
             const lvTag = (r) => showLevel && r.level ? `<span class="lb-tag">${escapeHtml(levelLabel(r.level))}</span>` : '';
             const lvText = (r) => showLevel && r.level ? `${escapeHtml(levelLabel(r.level))} · ` : '';
             const pod = (r, cls) => r
-                ? `<div class="pod ${cls}${r.uid === state.uid ? ' me' : ''}"><div class="medal">${medal(r.rank)}</div>${r.uid === state.uid ? '<div class="you">Kamu</div>' : ''}<div class="name">${tierOf(r)}${escapeHtml(NAME(r))}</div>${lvTag(r) ? `<div class="lv">${lvTag(r)}</div>` : ''}<div class="pts">${r.points} poin</div><div class="pet">${petOf(r, 64)}</div><div class="block r${Math.min(r.rank, 3)}">${r.rank}</div></div>`
+                ? `<div class="pod ${cls}${r.uid === state.uid ? ' me' : ''}">${r.rank === 1 ? `<span class="crown">${CROWN}</span>` : ''}<div class="arch r${Math.min(r.rank, 3)}">${framedPet(r, 108)}<div class="num">${r.rank}</div>${r.uid === state.uid ? '<div class="you">Kamu</div>' : ''}<div class="name">${tierOf(r)}<span>${escapeHtml(NAME(r))}</span></div>${lvTag(r) ? `<div class="lv">${lvTag(r)}</div>` : ''}<div class="pts">${r.points} poin</div></div></div>`
                 : `<div class="pod ${cls} blank"></div>`;
             $('podium').innerHTML = pod(top[1], 'p2') + pod(top[0], 'p1') + pod(top[2], 'p3');
 
             // Daftar peringkat 4-10 (+ posisi saya jika di luar 10 besar)
-            const row = (r) => `<li class="row${r.uid === state.uid ? ' me' : ''}"><span class="rank">${medal(r.rank) || r.rank}</span><span class="ava">${petOf(r, 40)}</span><span class="who">${tierOf(r)}${escapeHtml(NAME(r))}${r.uid === state.uid ? ' <em>(kamu)</em>' : ''}<small>${lvText(r)}${unitOf(r)}</small></span><span class="pts">${r.points} poin</span></li>`;
+            const row = (r) => `<li class="row${r.uid === state.uid ? ' me' : ''}"><span class="rank">${medal(r.rank) || r.rank}</span><span class="ava">${framedPet(r, 40)}</span><span class="who">${tierOf(r)}${escapeHtml(NAME(r))}${r.uid === state.uid ? ' <em>(kamu)</em>' : ''}<small>${lvText(r)}${unitOf(r)}</small></span><span class="pts">${r.points} poin</span></li>`;
             let html = list.slice(3, TOP_N).map(row).join('');
             if (me && list.indexOf(me) >= TOP_N) html += `<li class="gap">• • •</li>${row(me)}`;
             $('list').innerHTML = html;
@@ -628,7 +655,7 @@
             const isThis = state.week !== 'last';
             const top = list.slice(0, 3);
             const p = (r, cls) => r
-                ? `<div class="ppod ${cls}"><div class="m">${medal(r.rank)}</div><div class="n">${escapeHtml(NAME(r))}</div><div class="p">${r.points} poin${!state.boardLevel && r.level ? ` · <span class="lv">${escapeHtml(levelLabel(r.level))}</span>` : ''}</div><div class="pt">${petOf(r, 60)}</div><div class="b r${Math.min(r.rank, 3)}">${r.rank}</div></div>`
+                ? `<div class="ppod ${cls}">${r.rank === 1 ? `<span class="crown">${CROWN}</span>` : ''}<div class="arch r${Math.min(r.rank, 3)}">${framedPet(r, 96)}<div class="num">${r.rank}</div><div class="n">${escapeHtml(NAME(r))}</div><div class="p">${r.points} poin${!state.boardLevel && r.level ? ` · ${escapeHtml(levelLabel(r.level))}` : ''}</div></div></div>`
                 : `<div class="ppod ${cls} blank"></div>`;
             // Peringkat 4-10: jenjang di depan nama
             const rest = list.slice(3, TOP_N).map((r) => `<div class="prow"><span class="r">${medal(r.rank) || r.rank}</span><span class="n">${!state.boardLevel && r.level ? `<span class="lv">${escapeHtml(levelLabel(r.level))}</span>` : ''}${escapeHtml(NAME(r))}</span><span class="p">${r.points} poin</span></div>`).join('');
@@ -692,8 +719,8 @@
         });
 
     </script>
-    <script type="module" src="notifications.js?v=2026-12-04-4"></script>
+    <script type="module" src="notifications.js?v=2026-12-04-6"></script>
     <!-- Dekorasi musiman (lampu header; salju/kembang api hanya di Beranda) -->
-    <script type="module" src="dekorasi.js?v=2026-12-04-4"></script>
+    <script type="module" src="dekorasi.js?v=2026-12-04-6"></script>
 </body>
 </html>
