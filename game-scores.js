@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------
 //  Cara pakai di halaman game:
 //    1. Tambahkan sebelum </body>:
-//         <script type="module" src="game-scores.js?v=2026-12-04-7"></script>
+//         <script type="module" src="game-scores.js?v=2026-12-04-9"></script>
 //    2. Saat permainan selesai, panggil:
 //         window.saveGameScore?.({
 //           gameId: "kosakata-2", gameName: "Vocabulary Memorize",
@@ -35,7 +35,7 @@
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
 import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
 import { getFirestore, collection, addDoc, setDoc, doc, getDoc, getDocs, query, where, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
-import { firebaseConfig, weekKeyFor, dayKeyFor, previousDayKey, PACK_ALL_LEVELS, PACK_GAMES, scorePoints, packMaxPoints, isPracticeWeek, nextWeekPointsText, PRACTICE_TEXT, FIRST_WEEK } from "./ec-common.js?v=2026-12-04-7";
+import { firebaseConfig, weekKeyFor, dayKeyFor, previousDayKey, PACK_ALL_LEVELS, PACK_GAMES, scorePoints, packMaxPoints, isPracticeWeek, nextWeekPointsText, PRACTICE_TEXT, FIRST_WEEK } from "./ec-common.js?v=2026-12-04-9";
 
 // Pakai app bawaan (default) agar status login dari halaman utama ikut terbaca.
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
@@ -46,6 +46,7 @@ let currentUser = null;
 let currentName = null;
 let currentLevel = null;
 let hasProfile = false;
+let currentData = null; // isi users/{uid} (dibaca sekali)
 let isTeacher = false; // akun guru: skor tidak disimpan (lihat firestore.rules)
 
 // Menunggu Firebase selesai memeriksa status login (sekali di awal).
@@ -54,6 +55,7 @@ const authReady = new Promise((resolve) => {
         currentUser = user;
         currentName = null;
         currentLevel = null;
+        currentData = null;
         hasProfile = false;
         isTeacher = false;
         if (user) {
@@ -61,6 +63,7 @@ const authReady = new Promise((resolve) => {
                 const snap = await getDoc(doc(db, "users", user.uid));
                 if (snap.exists()) {
                     hasProfile = true;
+                    currentData = snap.data();
                     currentName = snap.data().name || null;
                     currentLevel = snap.data().level || null;
                     isTeacher = snap.data().role === "Guru";
@@ -400,7 +403,14 @@ window.loadDailyStatus = async function () {
     let day = byDay.has(today) ? today : previousDayKey(today);
     let streak = 0;
     while (byDay.has(day)) { streak++; day = previousDayKey(day); }
-    return { today: byDay.get(today) || null, streak };
+    return { today: byDay.get(today) || null, streak, days: new Set(byDay.keys()) };
+};
+
+// Profil siswa yang sedang login (users/{uid}), tanpa membaca ulang Firestore.
+// Dipakai Daftar Game (banner Petualangan). null jika belum login/tidak ada profil.
+window.loadMyProfile = async function () {
+    await authReady;
+    return currentUser && currentData ? { uid: currentUser.uid, ...currentData } : null;
 };
 
 // Paket soal aktif untuk jenjang siswa + paket "Semua jenjang".

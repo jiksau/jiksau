@@ -5,9 +5,59 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <title>Game - ExtraCourse</title>
-    <link rel="stylesheet" href="game-ui.css?v=2026-12-04-7">
+    <link rel="stylesheet" href="game-ui.css?v=2026-12-04-9">
+    <style>
+        /* ===== Banner atas: Tantangan Harian & Petualangan ===== */
+        .ban { display: grid; grid-template-columns: 1fr 150px; min-height: 130px; border-radius: 20px; overflow: hidden;
+            color: #fff; text-decoration: none; box-shadow: 0 6px 18px rgba(16, 30, 60, .14); transition: transform .12s ease; }
+        .ban:active { transform: scale(.98); }
+        .ban .txt { padding: 16px; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+        .ban b { font-size: 19px; margin-top: 6px; line-height: 1.2; }
+        .ban small { font-size: 12.5px; opacity: .95; margin-top: 3px; line-height: 1.35; }
+        .ban .st { align-self: flex-start; background: rgba(255,255,255,.24); border-radius: 99px; padding: 2px 10px; font-size: 11px; font-weight: 700; }
+        .ban .art { width: 150px; height: 130px; display: block; }
+        .ban.daily { background: linear-gradient(120deg, #ff8f6b, #ffb86b); }
+        .ban.daily.done { background: linear-gradient(120deg, #2f9a68, #5cbf85); }
+        .ban.adv { grid-template-columns: 150px 1fr; background: linear-gradient(120deg, #1f6f4a, #2f8f5f); }
+        .ban.adv.pantai { background: linear-gradient(120deg, #2f87b8, #4fa9d6); }
+        .ban.adv.salju { background: linear-gradient(120deg, #4f6f98, #7895bd); }
+        .ban .art.map { width: 150px; height: 100%; min-height: 130px; }
+        .streak { display: flex; gap: 4px; margin-top: 10px; }
+        .streak span { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 10px; font-weight: 800; background: rgba(255,255,255,.25); }
+        .streak span.on { background: #fff; color: #e0703f; }
+        .ban.done .streak span.on { color: #2f9a68; }
+        .streak span.today { background: transparent; border: 2px dashed #fff; }
+        .abar { height: 7px; border-radius: 99px; background: rgba(255,255,255,.25); margin-top: 10px; overflow: hidden; }
+        .abar i { display: block; height: 100%; background: #ffe08a; border-radius: 99px; }
+
+        /* ===== Bagian & kartu game ===== */
+        .gsec { display: flex; align-items: center; gap: 8px; margin: 10px 2px 0; }
+        .gsec b { font-size: 16px; font-weight: 800; }
+        .gsec .pill { font-size: 11px; font-weight: 700; background: #ffe08a; color: #6b4a00; border-radius: 99px; padding: 2px 9px; }
+        .gsec small { margin-left: auto; color: var(--muted); font-size: 12px; }
+        .gg { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .gc { position: relative; display: flex; flex-direction: column; min-height: 124px; border-radius: 18px; overflow: hidden; color: #fff; text-decoration: none;
+            padding: 12px 12px 10px; background: linear-gradient(145deg, var(--a), var(--b));
+            box-shadow: 0 4px 0 var(--b), 0 8px 16px rgba(16, 30, 60, .12); transition: transform .1s ease, box-shadow .1s ease; }
+        .gc:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--b), 0 4px 8px rgba(16, 30, 60, .12); }
+        .gc::before { content: ""; position: absolute; right: -30px; bottom: -30px; width: 110px; height: 110px; border-radius: 50%; background: rgba(255,255,255,.18); }
+        .gc::after { content: ""; position: absolute; left: -14px; top: -14px; width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,.10); }
+        .gc .t { position: relative; z-index: 1; max-width: 72%; flex: 1; display: flex; flex-direction: column; }
+        .gc b { display: block; font-size: 15px; line-height: 1.2; }
+        .gc small { display: block; font-size: 11.5px; opacity: .92; margin: 3px 0 10px; line-height: 1.3; }
+        .gc .x { align-self: flex-start; margin-top: auto; background: rgba(255,255,255,.95); color: var(--b); font-weight: 800; font-size: 11px; border-radius: 99px; padding: 2px 9px; }
+        .gc .ill { position: absolute; right: 6px; bottom: 6px; width: 60px; height: 60px; z-index: 1; transform: rotate(-6deg); }
+        .gc .tag { position: absolute; top: 10px; right: 10px; z-index: 2; background: #fff; color: #d9553d; font-size: 10px; font-weight: 900; border-radius: 99px; padding: 2px 8px; }
+        .gg > .gc:last-child:nth-child(odd) { grid-column: 1 / -1; }
+        .gg > .gc:last-child:nth-child(odd) .t { max-width: 75%; }
+        .prac { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; color: var(--text); text-decoration: none; }
+        .prac svg { width: 42px; height: 42px; flex: none; }
+        .prac b { display: block; font-size: 14.5px; }
+        .prac small { color: var(--muted); font-size: 12px; }
+        @media (prefers-reduced-motion: reduce) { .ban, .gc { transition: none; } }
+    </style>
 </head>
 <body class="has-tabs">
     <header class="topbar">
@@ -18,32 +68,16 @@
         </div>
     </header>
 
-    <main class="app">
-        <div class="sec">Harian</div>
-        <div class="list">
-            <a class="item" href="harian.html"><span><span class="name">Tantangan Harian</span><span class="desc">10 kata baru tiap hari, sekali main. Poin ×2.</span></span><span class="go"><svg class="ico" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
-        </div>
+    <main class="app" style="padding-top:12px">
+        <!-- Banner: isi diperbarui setelah data siswa termuat (tetap bisa diketuk sebelumnya) -->
+        <a class="ban daily" id="dailyBan" href="harian.html"></a>
+        <a class="ban adv pantai" id="advBan" href="petualangan.html"></a>
 
-        <div class="sec">Petualangan</div>
-        <div class="list">
-            <a class="item" href="petualangan.html"><span><span class="name">Peta Petualangan</span><span class="desc">Ajak hewanmu menjelajah peta dan kalahkan bosnya. Hadiah bintang dan lencana.</span></span><span class="go"><svg class="ico" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
-        </div>
+        <div class="gsec"><b>Berpoin</b><span class="pill">Masuk peringkat</span><small>pakai paket dari guru</small></div>
+        <div class="gg" id="games"></div>
 
-        <div class="sec">Berpoin <small>Pakai paket dari guru · poin = level × game</small></div>
-        <div class="list">
-            <a class="item" href="kosakata%202.html"><span><span class="name">Kuis Kosakata</span><span class="desc">Jawab semua kata sebelum waktu habis. Poin ×2.</span></span><span class="go"><svg class="ico" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
-            <a class="item" href="kosakata%203.html"><span><span class="name">Kartu Hafalan</span><span class="desc">Satu kata per kartu, 3 kesempatan. Poin ×2.</span></span><span class="go"><svg class="ico" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
-            <a class="item" href="kosakata%205.html"><span><span class="name">Hafalan Tanpa Salah</span><span class="desc">Sekali salah, ulang dari kata pertama. Poin ×2.</span></span><span class="go"><svg class="ico" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
-            <a class="item" href="kosakata%204.html"><span><span class="name">Kata Kerja V1-V2-V3</span><span class="desc">Tulis tiga bentuk kata kerja. Poin ×2.</span></span><span class="go"><svg class="ico" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
-            <a class="item" href="scramble.html"><span><span class="name">Susun Kalimat</span><span class="desc">Urutkan kata menjadi kalimat. Poin ×2.</span></span><span class="go"><svg class="ico" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
-            <a class="item" href="cocokkan.html"><span><span class="name">Cocokkan Pasangan</span><span class="desc">Pasangkan kata dengan artinya. Poin ×1.</span></span><span class="go"><svg class="ico" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
-            <a class="item" href="pilihan-ganda.html"><span><span class="name">Pilihan Ganda Cepat</span><span class="desc">Pilih jawaban benar dalam 10 detik. Poin ×1.</span></span><span class="go"><svg class="ico" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
-        </div>
-
-        <div class="sec">Latihan</div>
-        <div class="list">
-            <a class="item" href="question.html"><span><span class="name">Pertanyaan Acak</span><span class="desc">Pertanyaan untuk latihan bicara.</span></span><span class="go"><svg class="ico" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
-        </div>
+        <div class="gsec"><b>Latihan</b><small>tanpa poin</small></div>
+        <a class="prac" href="question.html"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M8 10h44v28H28l-12 10v-10H8z" fill="#fff" stroke="#1f2a44" stroke-width="3" stroke-linejoin="round"/><text x="30" y="31" font-size="18" font-weight="900" text-anchor="middle" fill="#1f2a44">?</text></svg><div><b>Pertanyaan Acak</b><small>Latihan bicara bahasa Inggris</small></div></a>
     </main>
 
     <nav class="tabs" aria-label="Menu"><div class="in">
@@ -52,8 +86,153 @@
         <a href="leaderboard.html"><svg class="ico" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg>Peringkat</a>
     </div></nav>
 
-    <script type="module" src="notifications.js?v=2026-12-04-7"></script>
+    <script type="module">
+        import "./game-scores.js?v=2026-12-04-9";
+        import { dayKeyFor, weekKeyFor, ADVENTURE_MAPS, adventureProgress, escapeHtml } from "./ec-common.js?v=2026-12-04-9";
+
+        const $ = (id) => document.getElementById(id);
+        const INK = "#1f2a44";
+        const T = (x, y, s, txt) => `<text x="${x}" y="${y}" font-size="${s}" font-weight="900" text-anchor="middle" fill="${INK}" font-family="inherit">${txt}</text>`;
+
+        // ---------- Kartu game berpoin ----------
+        const ICON = {
+            kuis: `<circle cx="30" cy="34" r="20" fill="#fff" stroke="${INK}" stroke-width="3"/><path d="M30 34V22M30 34l8 5" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><rect x="25" y="8" width="10" height="6" rx="2" fill="${INK}"/><path d="M48 18l4-4" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`,
+            kartu: `<rect x="8" y="16" width="28" height="36" rx="5" fill="#fff" stroke="${INK}" stroke-width="3" transform="rotate(-12 22 34)"/><g transform="rotate(8 36 28)"><rect x="22" y="10" width="28" height="36" rx="5" fill="#ffe08a" stroke="${INK}" stroke-width="3"/>${T(36, 34, 16, "A")}</g>`,
+            hafalan: `<path d="M30 6l6 13 14 2-10 10 2.5 14L30 38l-12.5 7L20 31 10 21l14-2z" fill="#ffe08a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M12 50h36" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 6"/>`,
+            verb: `<rect x="4" y="18" width="16" height="22" rx="4" fill="#fff" stroke="${INK}" stroke-width="3"/><rect x="22" y="18" width="16" height="22" rx="4" fill="#fff" stroke="${INK}" stroke-width="3"/><rect x="40" y="18" width="16" height="22" rx="4" fill="#ffe08a" stroke="${INK}" stroke-width="3"/>${T(12, 33, 9, "V1")}${T(30, 33, 9, "V2")}${T(48, 33, 9, "V3")}`,
+            susun: `<rect x="6" y="10" width="26" height="13" rx="4" fill="#fff" stroke="${INK}" stroke-width="3"/><rect x="26" y="30" width="28" height="13" rx="4" fill="#ffe08a" stroke="${INK}" stroke-width="3"/><path d="M16 25v12h7" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 33l4 4-4 4" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+            cocok: `<circle cx="14" cy="16" r="8" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="46" cy="40" r="8" fill="#ffe08a" stroke="${INK}" stroke-width="3"/><circle cx="14" cy="40" r="8" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="46" cy="16" r="8" fill="#ffe08a" stroke="${INK}" stroke-width="3"/><path d="M21 20l18 16M21 36l18-16" stroke="${INK}" stroke-width="2.5" stroke-dasharray="3 4"/>`,
+            pg: `<path d="M34 4L14 34h14l-6 22 24-34H32z" fill="#ffe08a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`,
+        };
+        // [ikon, nama, cara main, warna terang, warna gelap, bobot poin, href, label]
+        const GAMES = [
+            ["kuis", "Kuis Kosakata", "Jawab sebelum waktu habis", "#4fb0ea", "#2f8fd0", "x2", "kosakata%202.html"],
+            ["kartu", "Kartu Hafalan", "Satu kata, 3 kesempatan", "#f27fae", "#d95f92", "x2", "kosakata%203.html"],
+            ["hafalan", "Tanpa Salah", "Sekali salah, ulang dari awal", "#9b84ea", "#7a62d6", "x2", "kosakata%205.html"],
+            ["verb", "Kata Kerja", "Tulis V1, V2, V3", "#45b77a", "#2f9a60", "x2", "kosakata%204.html"],
+            ["susun", "Susun Kalimat", "Urutkan jadi kalimat", "#f2a93b", "#d98a1c", "x2", "scramble.html"],
+            ["cocok", "Cocokkan", "Pasangkan kata dan arti", "#3fb8b0", "#2a9890", "x1", "cocokkan.html"],
+            ["pg", "Pilihan Ganda Cepat", "10 detik tiap soal", "#f2735a", "#d9553d", "x1", "pilihan-ganda.html", "Baru"],
+        ];
+        $("games").innerHTML = GAMES.map(([k, n, d, a, b, w, href, tag]) => `
+            <a class="gc" href="${href}" style="--a:${a};--b:${b}">${tag ? `<span class="tag">${tag}</span>` : ""}
+                <span class="t"><b>${n}</b><small>${d}</small><span class="x">${w} poin</span></span>
+                <svg class="ill" viewBox="0 0 60 60" aria-hidden="true">${ICON[k]}</svg></a>`).join("");
+
+        // ---------- Banner Tantangan Harian ----------
+        const DAY_MS = 86400000;
+        const today = dayKeyFor();
+        const dayNum = Number(today.slice(8, 10));
+        const MONTHS = ["JAN", "FEB", "MAR", "APR", "MEI", "JUN", "JUL", "AGU", "SEP", "OKT", "NOV", "DES"];
+        const monthTxt = MONTHS[Number(today.slice(5, 7)) - 1];
+        const dateLabel = new Date(Date.parse(today + "T00:00:00Z")).toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" });
+        function calendarSvg(done) {
+            return `<svg class="art" viewBox="0 0 150 130" aria-hidden="true">
+                <circle cx="112" cy="96" r="40" fill="#fff" opacity=".25"/><circle cx="112" cy="96" r="26" fill="#fff" opacity=".45"/>
+                <g transform="translate(58 18) rotate(6)"><rect x="0" y="6" width="62" height="70" rx="8" fill="#fff" stroke="${INK}" stroke-width="3"/>
+                    <rect x="0" y="6" width="62" height="20" rx="7" fill="#e05252" stroke="${INK}" stroke-width="3"/><circle cx="16" cy="6" r="4" fill="${INK}"/><circle cx="46" cy="6" r="4" fill="${INK}"/>
+                    <text x="31" y="21" font-size="10" font-weight="800" text-anchor="middle" fill="#fff" font-family="inherit">${monthTxt}</text>
+                    <text x="31" y="64" font-size="34" font-weight="900" text-anchor="middle" fill="${INK}" font-family="inherit">${dayNum}</text>
+                    ${done ? `<g transform="translate(50 62)"><circle r="13" fill="#2f9a68" stroke="#fff" stroke-width="3"/><path d="M-6 0l4 4 8-9" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>` : ""}</g>
+                <g fill="#fff"><path d="M30 40l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path d="M138 24l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g></svg>`;
+        }
+        function renderDaily(status) {
+            const done = !!status?.today;
+            // Bulatan Senin-Minggu minggu ini: terisi = sudah dikerjakan
+            const monday = Date.parse(weekKeyFor() + "T00:00:00Z");
+            const dots = ["S", "S", "R", "K", "J", "S", "M"].map((d, i) => {
+                const key = new Date(monday + i * DAY_MS).toISOString().slice(0, 10);
+                const cls = status?.days?.has(key) ? "on" : key === today ? "today" : "";
+                return `<span class="${cls}">${d}</span>`;
+            }).join("");
+            const streak = status?.streak || 0;
+            $("dailyBan").classList.toggle("done", done);
+            $("dailyBan").innerHTML = `<span class="txt"><span class="st">${escapeHtml(dateLabel)}</span>
+                <b>${done ? "Tantangan selesai" : "Tantangan Harian"}</b>
+                <small>${done ? `${status.today.correct}/${status.today.total} benar · tantangan baru besok` : `10 kata baru · poin x2${streak ? ` · rangkaian ${streak} hari` : ""}`}</small>
+                <span class="streak">${dots}</span></span>${calendarSvg(done)}`;
+        }
+
+        // ---------- Banner Petualangan (peta mini sesuai posisi siswa) ----------
+        const MINI = {
+            pantai: { land: "#f3e2b8", water: "#5fb3d9", path: "#c9ab6e", tagline: (m) => `${m.boss} menunggu di pulau` },
+            hutan: { land: "#cfe3b3", water: "#6cb5d6", path: "#a38458", tagline: (m) => `${m.boss} menunggu di ujung hutan` },
+            salju: { land: "#eef4fb", water: "#b9d3ea", path: "#aebfd3", tagline: (m) => `${m.boss} menunggu di puncak gunung` },
+        };
+        const NODES = [[22, 108], [48, 90], [34, 66], [66, 58], [56, 34], [88, 26], [118, 16]];
+        function deco(key) {
+            if (key === "pantai") return [[12, 40], [140, 70], [132, 118]].map(([x, y]) => `<g transform="translate(${x} ${y}) scale(.5)"><path d="M0 0 C2 -18 -2 -34 4 -48" stroke="#8a5a2b" stroke-width="5" fill="none"/><path d="M4 -48 c-12 -8 -24 -4 -30 4 c10 -4 20 -4 30 -4z M4 -48 c10 -10 24 -8 30 0 c-10 -3 -20 -2 -30 0z M4 -48 c6 -12 16 -16 26 -12 c-10 2 -18 6 -26 12z" fill="#3f9a5c"/></g>`).join("");
+            if (key === "hutan") return [[10, 40, .9], [140, 60, 1], [100, 112, .9], [140, 122, 1], [12, 84, .8]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-2" y="-6" width="4" height="7" fill="#8a5a2b"/><circle cx="0" cy="-12" r="9" fill="#4f9a5e"/><circle cx="-5" cy="-9" r="6" fill="#3a7f4a"/><circle cx="5" cy="-9" r="6" fill="#3a7f4a"/></g>`).join("");
+            return `<path d="M60 40 L100 -4 L140 40z" fill="#9fb6cf"/><path d="M100 -4 L92 10 L100 7 L108 12z" fill="#fff"/>`
+                + [[12, 44, .7], [140, 70, .8], [104, 118, .7], [138, 124, .8], [14, 90, .6]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 -26 L9 -12 H4 L11 0 H-11 L-4 -12 H-9z" fill="#3f8f6a"/><path d="M0 -26 L5 -18 C2 -16 -2 -16 -5 -18z" fill="#fff"/></g>`).join("");
+        }
+        function bossFace(key) {
+            if (key === "pantai") return `<circle r="11" fill="#e8673f" stroke="#fff" stroke-width="2.5"/><circle cx="-3.5" cy="-2" r="2.6" fill="#fff"/><circle cx="3.5" cy="-2" r="2.6" fill="#fff"/><circle cx="-3.5" cy="-2" r="1.3" fill="#222"/><circle cx="3.5" cy="-2" r="1.3" fill="#222"/><path d="M-4 4 q4 3 8 0" stroke="#7a2a14" stroke-width="1.4" fill="none"/>`;
+            if (key === "hutan") return `<circle r="11" fill="#9a7048" stroke="#fff" stroke-width="2.5"/><circle cx="-3.5" cy="-2" r="3" fill="#fff"/><circle cx="3.5" cy="-2" r="3" fill="#fff"/><circle cx="-3.5" cy="-2" r="1.4" fill="#222"/><circle cx="3.5" cy="-2" r="1.4" fill="#222"/><path d="M-1.5 2l1.5 2.5 1.5-2.5z" fill="#f2b623"/>`;
+            return `<circle r="11" fill="#fbfdff" stroke="#fff" stroke-width="2.5"/><circle r="11" fill="none" stroke="#8aa4bf" stroke-width="1.2"/><ellipse cy="1" rx="6.5" ry="5" fill="#b9d3ea"/><circle cx="-2.5" cy="0" r="1.2" fill="#222"/><circle cx="2.5" cy="0" r="1.2" fill="#222"/>`;
+        }
+        function miniMap(key, stars) {
+            const c = MINI[key];
+            let d = `M${NODES[0][0]} ${NODES[0][1]}`;
+            for (let i = 1; i < NODES.length; i++) {
+                const [a, b] = NODES[i - 1], [x, y] = NODES[i], m = (b + y) / 2;
+                d += ` C${a} ${m} ${x} ${m} ${x} ${y}`;
+            }
+            const cur = stars.findIndex((n) => !n);
+            const nodes = NODES.map(([x, y], i) => {
+                if (i === NODES.length - 1) return `<g transform="translate(${x} ${y})">${bossFace(key)}</g>`;
+                const done = stars[i] > 0, now = i === cur;
+                return `<circle cx="${x}" cy="${y}" r="${now ? 9 : 7}" fill="${done ? "#1f6f4a" : now ? "#fff" : "#c9bfa6"}" stroke="${now ? "#1f6f4a" : "#fff"}" stroke-width="${now ? 3.5 : 2.5}"/>`
+                    + (now ? `<circle cx="${x}" cy="${y}" r="14" fill="none" stroke="#fff" stroke-width="2" opacity=".75"/>` : "");
+            }).join("");
+            const water = key === "salju" ? "" : `<path d="M-5 70 C30 55 60 85 95 70 S140 60 155 66 V78 C130 72 110 84 95 82 S30 68 -5 82z" fill="${c.water}"/>`;
+            return `<svg class="art map" viewBox="0 0 150 130" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                <rect width="150" height="130" fill="${c.land}"/>${key === "pantai" ? `<path d="M0 0 H150 V30 C110 44 60 22 0 36z" fill="${c.water}"/>` : water}
+                ${deco(key)}<path d="${d}" fill="none" stroke="${c.path}" stroke-width="3" stroke-dasharray="1.5 6" stroke-linecap="round"/>${nodes}</svg>`;
+        }
+        function renderAdventure(progress) {
+            // Peta yang sedang dijalani: peta pertama yang bosnya belum kalah (semua selesai = peta terakhir)
+            let mi = ADVENTURE_MAPS.findIndex((m) => !(progress[m.key][m.stops] > 0));
+            const allDone = mi < 0;
+            if (allDone) mi = ADVENTURE_MAPS.length - 1;
+            const m = ADVENTURE_MAPS[mi], stars = progress[m.key];
+            const started = ADVENTURE_MAPS.some((x) => progress[x.key].some((n) => n > 0));
+            const cleared = stars.filter((n) => n > 0).length;
+            const cur = stars.findIndex((n) => !n);
+            const st = allDone ? "Semua peta selesai"
+                : cur === m.stops ? `Peta ${m.name} · Bos` : `Peta ${m.name} · Titik ${cur + 1} dari ${m.stops}`;
+            const line = allDone ? "Kumpulkan semua bintang di tiap peta"
+                : !started ? "Ajak hewanmu menjelajah peta pertama" : MINI[m.key].tagline(m);
+            const ban = $("advBan");
+            ban.className = `ban adv ${m.key}`;
+            ban.innerHTML = `${miniMap(m.key, stars)}<span class="txt"><span class="st">${escapeHtml(st)}</span>
+                <b>${started ? "Petualangan" : "Mulai petualangan"}</b><small>${escapeHtml(line)}</small>
+                <span class="abar"><i style="width:${Math.round((cleared / (m.stops + 1)) * 100)}%"></i></span></span>`;
+        }
+
+        // Tampilan awal (sebelum data siswa termuat) lalu diperbarui
+        const empty = Object.fromEntries(ADVENTURE_MAPS.map((m) => [m.key, adventureProgress([], m)]));
+        renderDaily(null);
+        renderAdventure(empty);
+        (async () => {
+            try {
+                const [status, me] = await Promise.all([window.loadDailyStatus(), window.loadMyProfile()]);
+                renderDaily(status);
+                if (!me) return;
+                const read = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+                const progress = Object.fromEntries(ADVENTURE_MAPS.map((m) => {
+                    const remote = adventureProgress(me.adventure?.[m.key], m);
+                    const local = adventureProgress(read(`ec-adv-${me.uid}-${m.key}`), m);
+                    return [m.key, adventureProgress(remote.map((n, i) => Math.max(n, local[i])), m)];
+                }));
+                renderAdventure(progress);
+            } catch (e) {
+                console.warn("Gagal memuat status game:", e);
+            }
+        })();
+    </script>
+    <script type="module" src="notifications.js?v=2026-12-04-9"></script>
     <!-- Dekorasi musiman (lampu header; salju/kembang api hanya di Beranda) -->
-    <script type="module" src="dekorasi.js?v=2026-12-04-7"></script>
+    <script type="module" src="dekorasi.js?v=2026-12-04-9"></script>
 </body>
 </html>
