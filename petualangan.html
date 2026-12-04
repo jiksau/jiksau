@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Petualangan - ExtraCourse</title>
+    <link rel="stylesheet" href="game-ui.css?v=2026-12-04-2">
+    <style>
+        /* ===== Peta ===== */
+        .adv-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .adv-head h2 { margin: 0; font-size: 18px; }
+        .adv-head small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+        .adv-total { display: flex; align-items: center; gap: 4px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .adv-badge { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 9px 12px; border-radius: var(--radius-sm); background: var(--accent-soft); color: var(--accent); font-size: 14px; font-weight: 600; }
+        .adv-badge svg { flex: 0 0 auto; }
+        .map-wrap { position: relative; margin-top: 12px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: #f3e2b8; }
+        .map-wrap > svg.map { display: block; width: 100%; height: auto; }
+        .stop { position: absolute; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%;
+            border: 3px solid #fff; background: #c9bfa6; color: #fff; font: 700 17px/1 inherit; font-family: inherit;
+            display: grid; place-items: center; cursor: pointer; padding: 0; box-shadow: 0 2px 0 rgba(0,0,0,.18); }
+        .stop.boss { width: 58px; height: 58px; font-size: 13px; }
+        .stop.done { background: var(--accent); }
+        .stop.open { background: #fff; color: var(--accent); border-color: var(--accent); animation: pulse 1.6s ease-in-out infinite; }
+        .stop:disabled { cursor: default; }
+        .stop .stars { position: absolute; top: 100%; left: 50%; transform: translate(-50%, 2px); display: flex; gap: 1px; }
+        @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(31,111,74,.45); } 50% { box-shadow: 0 0 0 9px rgba(31,111,74,0); } }
+        .pet-on-map { position: absolute; width: 64px; height: 64px; transform: translate(-50%, -100%); transition: left .9s ease-in-out, top .9s ease-in-out; pointer-events: none; }
+        .pet-on-map svg { width: 64px; height: 64px; display: block; }
+        .pet-on-map.walk svg { animation: hop .3s ease-in-out 3; }
+        @keyframes hop { 50% { transform: translateY(-6px); } }
+        @media (prefers-reduced-motion: reduce) { .stop.open, .pet-on-map.walk svg { animation: none; } .pet-on-map { transition: none; } }
+        .adv-note { color: var(--muted); font-size: 13.5px; margin: 10px 2px 0; line-height: 1.45; }
+
+        /* ===== Bermain ===== */
+        .lives { display: inline-flex; gap: 3px; align-items: center; }
+        .lives svg.off { opacity: .22; }
+        .stop-intro h2 { margin: 0 0 4px; }
+        .stop-intro ul { margin: 10px 0 0; padding-left: 18px; color: var(--muted); line-height: 1.55; }
+        .stars-big { display: flex; justify-content: center; gap: 6px; margin: 6px 0 4px; }
+    </style>
+</head>
+<body>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="gamelist.html" class="back"><svg class="ico" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg>Game</a>
+            <h1>Petualangan</h1>
+        </div>
+    </header>
+
+    <main class="app">
+        <section id="msg" class="card"><p class="preview-empty" id="msgText">Memuat peta...</p></section>
+
+        <!-- ===== Peta ===== -->
+        <section id="mapView" class="card" hidden>
+            <div class="adv-head">
+                <div><h2 id="mapName"></h2><small id="mapSub"></small></div>
+                <div class="adv-total" id="mapTotal"></div>
+            </div>
+            <div class="adv-badge" id="badge" hidden></div>
+            <div class="map-wrap" id="mapWrap"></div>
+            <p class="adv-note" id="mapNote"></p>
+        </section>
+
+        <!-- ===== Pembuka titik ===== -->
+        <section id="intro" class="card stop-intro" hidden>
+            <h2 id="introTitle"></h2>
+            <p class="note" id="introSub" style="margin:0"></p>
+            <ul id="introRules"></ul>
+            <div class="actions" style="margin-top:16px">
+                <button type="button" class="btn" id="startBtn">Mulai</button>
+                <button type="button" class="btn secondary" id="backBtn">Kembali ke peta</button>
+            </div>
+        </section>
+
+        <!-- ===== Bermain ===== -->
+        <section id="play" class="card" hidden>
+            <div class="play-head">
+                <span class="badge" id="progressBadge">1 / 8</span>
+                <span class="lives" id="lives" hidden></span>
+                <span class="badge" id="scoreBadge">0 benar</span>
+            </div>
+            <div class="progress"><span id="bar"></span></div>
+            <p class="prompt-label" id="promptLabel"></p>
+            <p class="prompt-word" id="promptWord"></p>
+            <div class="choice-grid" id="choices"></div>
+            <form class="answer-row" id="answerForm" autocomplete="off" hidden>
+                <input class="input" id="answer" placeholder="Tulis dalam bahasa Inggris" autocapitalize="none" spellcheck="false">
+                <button class="btn" type="submit" id="checkBtn">Periksa</button>
+            </form>
+            <div id="feedback" class="feedback"></div>
+            <div class="actions" style="margin-top:16px">
+                <button type="button" class="btn" id="nextBtn" hidden>Berikutnya</button>
+            </div>
+        </section>
+
+        <!-- ===== Hasil ===== -->
+        <section id="done" class="card result" hidden>
+            <div class="stars-big" id="doneStars"></div>
+            <div class="big" id="doneScore"></div>
+            <p class="sub" id="doneSub"></p>
+            <p class="note" id="doneSave" style="margin-top:10px"></p>
+            <div class="actions" style="margin-top:16px">
+                <button type="button" class="btn" id="toMapBtn">Kembali ke peta</button>
+                <button type="button" class="btn secondary" id="retryBtn">Ulangi</button>
+            </div>
+        </section>
+    </main>
+
+    <script type="module">
+        import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
+        import "./game-scores.js?v=2026-12-04-2";
+        import { isAnswerCorrect, normalizeAnswer, shuffled } from "./word-source.js?v=2026-12-04-2";
+        import { choicesFor } from "./daily.js?v=2026-12-04-2";
+        import {
+            firebaseConfig, ADMIN_EMAIL, escapeHtml, ADVENTURE_MAPS, ADVENTURE_STOP_SIZE, ADVENTURE_BOSS_SIZE,
+            ADVENTURE_BOSS_LIVES, ADVENTURE_WRITTEN, stopStars, bossStars, adventureProgress
+        } from "./ec-common.js?v=2026-12-04-2";
+        import { loadHistory } from "./weekly-results.js?v=2026-12-04-2";
+        import { tierFor, xpByUser } from "./tiers.js?v=2026-12-04-2";
+        import { petSvg, stageForTier } from "./pets.js?v=2026-12-04-2";
+
+        const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const $ = (id) => document.getElementById(id);
+
+        const MAP = ADVENTURE_MAPS[0];
+        const BOSS = MAP.stops; // indeks bos di daftar bintang
+        // Posisi titik di peta (persen dari lebar/tinggi gambar), titik 1 di bawah, bos di pulau atas
+        const SPOTS = [[28, 89], [69, 80], [33, 68], [69, 56], [30, 44], [67, 33], [50, 16]];
+        const VIEW_W = 360, VIEW_H = 760;
+
+        const st = {
+            uid: null, teacher: false, pet: null, stage: 0, wear: {},
+            stars: adventureProgress([], MAP), pool: [],
+            stop: 0, quiz: [], answers: [], lives: 0, index: 0, waiting: false, answeredAt: 0,
+        };
+        const localKey = () => `ec-adv-${st.uid}-${MAP.key}`;
+        const store = {
+            get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+            set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* abaikan */ } },
+        };
+
+        function show(section) {
+            ["msg", "mapView", "intro", "play", "done"].forEach((id) => { $(id).hidden = id !== section; });
+            window.scrollTo(0, 0);
+        }
+        const message = (html) => { $("msgText").innerHTML = html; show("msg"); };
+
+        // ---------- Gambar ----------
+        const starSvg = (on, px = 14) => `<svg width="${px}" height="${px}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" fill="${on ? '#f2b623' : '#d8d2c2'}" stroke="${on ? '#b7791f' : '#b9b19c'}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+        const heartSvg = (on) => `<svg class="${on ? '' : 'off'}" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill="#e05252" stroke="#a83232" stroke-width="1.2"/></svg>`;
+        const LOCK = `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="#fff"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="#fff" stroke-width="2.4"/></svg>`;
+        // Lencana: kerang emas
+        const badgeSvg = (px = 34) => `<svg width="${px}" height="${px}" viewBox="0 0 40 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="18" fill="#f6cf4a" stroke="#b7791f" stroke-width="2"/>
+            <path d="M20 29c-6 0-9.5-4.5-9.5-9.5S14.5 11 20 11s9.5 3.5 9.5 8.5S26 29 20 29z" fill="#fff6d6" stroke="#b7791f" stroke-width="1.6"/>
+            <path d="M20 29V12M15 28l-2.5-14M25 28l2.5-14" stroke="#d6a128" stroke-width="1.4" fill="none"/></svg>`;
+
+        // Peta Pantai: laut + pulau bos di atas, pasir di bawah, jejak kaki di antara titik
+        function mapSvg() {
+            const pts = SPOTS.map(([x, y]) => [x / 100 * VIEW_W, y / 100 * VIEW_H]);
+            let d = `M${pts[0][0]} ${pts[0][1]}`;
+            for (let i = 1; i < pts.length; i++) {
+                const [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+                const my = (y0 + y1) / 2;
+                d += ` C${x0} ${my} ${x1} ${my} ${x1} ${y1}`;
+            }
+            const palm = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})">
+                <path d="M0 0 C2 -18 -2 -34 4 -48" stroke="#8a5a2b" stroke-width="5" fill="none" stroke-linecap="round"/>
+                <path d="M4 -48 c-12 -8 -24 -4 -30 4 c10 -4 20 -4 30 -4z M4 -48 c10 -10 24 -8 30 0 c-10 -3 -20 -2 -30 0z M4 -48 c-4 -12 -14 -18 -24 -16 c10 3 18 8 24 16z M4 -48 c6 -12 16 -16 26 -12 c-10 2 -18 6 -26 12z" fill="#3f9a5c"/>
+                <ellipse cx="4" cy="2" rx="14" ry="3" fill="rgba(0,0,0,.08)"/></g>`;
+            const shell = (x, y, c) => `<path d="M${x} ${y} c-6 0 -8 -4 -8 -7 s3 -6 8 -6 s8 3 8 6 s-2 7 -8 7z" fill="${c}" stroke="rgba(0,0,0,.18)" stroke-width="1"/>`;
+            // Raja Kepiting di pulau (bos)
+            const crab = `<g transform="translate(${pts[BOSS][0] - 56} ${pts[BOSS][1] - 6})">
+                <path d="M-26 -6 q-10 -14 -2 -20 q2 8 8 10z M26 -6 q10 -14 2 -20 q-2 8 -8 10z" fill="#e05a3a" stroke="#a83a22" stroke-width="1.5"/>
+                <ellipse cx="0" cy="0" rx="20" ry="13" fill="#e8673f" stroke="#a83a22" stroke-width="1.6"/>
+                <path d="M-8 -12 v-7 M8 -12 v-7" stroke="#a83a22" stroke-width="2"/><circle cx="-8" cy="-20" r="3.4" fill="#fff" stroke="#a83a22"/><circle cx="8" cy="-20" r="3.4" fill="#fff" stroke="#a83a22"/>
+                <circle cx="-8" cy="-20" r="1.5" fill="#222"/><circle cx="8" cy="-20" r="1.5" fill="#222"/>
+                <path d="M-11 -16 l6 -3 6 4 6 -4 6 3 -1 -6 -5 3 -6 -5 -6 5 -5 -3z" fill="#f2c23e" stroke="#b7791f" stroke-width="1"/></g>`;
+            return `<svg class="map" viewBox="0 0 ${VIEW_W} ${VIEW_H}" role="img" aria-label="Peta Pantai">
+                <rect width="${VIEW_W}" height="${VIEW_H}" fill="#f3e2b8"/>
+                <path d="M0 0 H${VIEW_W} V200 C300 232 240 190 180 222 C120 252 60 206 0 236 Z" fill="#5fb3d9"/>
+                <path d="M0 236 C60 206 120 252 180 222 C240 190 300 232 ${VIEW_W} 200 V214 C300 246 240 204 180 236 C120 266 60 220 0 250 Z" fill="#fbfaf5" opacity=".75"/>
+                <path d="M30 60 q12 -8 24 0 M250 40 q12 -8 24 0 M300 120 q12 -8 24 0 M60 150 q12 -8 24 0" stroke="#e9f6fc" stroke-width="3" fill="none" stroke-linecap="round"/>
+                <ellipse cx="${pts[BOSS][0]}" cy="${pts[BOSS][1] + 8}" rx="74" ry="30" fill="#e7cf98" stroke="#d2b578" stroke-width="2"/>
+                ${palm(pts[BOSS][0] + 52, pts[BOSS][1] + 10, .7)}
+                ${crab}
+                <path d="${d}" fill="none" stroke="#c9ab6e" stroke-width="5" stroke-dasharray="2 13" stroke-linecap="round"/>
+                ${palm(322, 700)}${palm(26, 470, .9)}${palm(330, 380, .8)}${palm(26, 290, .75)}
+                ${shell(200, 720, '#f6b3c2')}${shell(312, 560, '#fbfaf5')}${shell(60, 610, '#f7c79a')}${shell(190, 400, '#fbfaf5')}
+            </svg>`;
+        }
+
+        // Titik pertama yang belum lulus (semua lulus = bos)
+        const current = () => { const i = st.stars.findIndex((n) => !n); return i < 0 ? BOSS : i; };
+        const isOpen = (i) => i === 0 || st.stars[i - 1] > 0;
+        const total = () => st.stars.reduce((a, b) => a + b, 0);
+
+        function renderMap(walkFrom = null) {
+            $("mapName").textContent = `Peta ${MAP.name}`;
+            $("mapSub").textContent = st.stars[BOSS] ? "Peta selesai. Kumpulkan semua bintang!" : `${MAP.stops} titik dan Raja Kepiting di pulau`;
+            $("mapTotal").innerHTML = `${starSvg(true, 18)} ${total()} / ${(MAP.stops + 1) * 3}`;
+            $("badge").hidden = !st.stars[BOSS];
+            $("badge").innerHTML = `${badgeSvg()}<span>Lencana Penjelajah ${escapeHtml(MAP.name)}</span>`;
+            const at = current();
+            const stops = SPOTS.map(([x, y], i) => {
+                const boss = i === BOSS, done = st.stars[i] > 0, open = isOpen(i);
+                const cls = `stop${boss ? ' boss' : ''}${done ? ' done' : open ? ' open' : ''}`;
+                const label = boss ? 'Bos' : String(i + 1);
+                const stars = done ? `<span class="stars">${[1, 2, 3].map((n) => starSvg(n <= st.stars[i], 13)).join('')}</span>` : '';
+                return `<button type="button" class="${cls}" data-i="${i}" style="left:${x}%;top:${y}%" ${open ? '' : 'disabled'}
+                    aria-label="${boss ? 'Bos' : `Titik ${i + 1}`}${done ? `, ${st.stars[i]} bintang` : open ? '' : ', terkunci'}">${open || done ? label : LOCK}${stars}</button>`;
+            }).join('');
+            const from = SPOTS[walkFrom ?? at];
+            $("mapWrap").innerHTML = `${mapSvg()}${stops}<div class="pet-on-map" id="petOnMap" style="left:${from[0] + 9}%;top:${from[1] - 2}%">${petSvg(st.pet?.species || 'none', st.pet ? st.stage : 0, 64, 'pet', st.wear)}</div>`;
+            if (walkFrom !== null && walkFrom !== at) {
+                // Hewan berjalan ke titik berikutnya
+                requestAnimationFrame(() => requestAnimationFrame(() => {
+                    const el = $("petOnMap"), to = SPOTS[at];
+                    el.classList.add("walk");
+                    el.style.left = `${to[0] + 9}%`;
+                    el.style.top = `${to[1] - 2}%`;
+                }));
+            }
+            $("mapNote").innerHTML = st.teacher
+                ? 'Mode coba untuk guru: progres tidak disimpan.'
+                : `Soal diambil dari kata di paket kosakata jenjangmu. Petualangan tidak menambah poin peringkat; hadiahnya bintang dan lencana.${st.pet ? '' : ' <a href="user-dashboard.html">Pilih hewan peliharaan</a> agar ikut berjalan di peta.'}`;
+            show("mapView");
+        }
+
+        // ---------- Soal ----------
+        function buildQuiz(size, written) {
+            let words = shuffled(st.pool);
+            while (words.length < size) words = words.concat(shuffled(st.pool)); // kata sedikit: boleh berulang
+            return words.slice(0, size).map((w, i) => {
+                const isWritten = i >= size - written;
+                return { q: w.q, a: w.a, written: isWritten, options: isWritten ? null : choicesFor(w, st.pool) };
+            });
+        }
+
+        function openStop(i) {
+            if (!isOpen(i)) return;
+            st.stop = i;
+            const boss = i === BOSS;
+            $("introTitle").textContent = boss ? "Raja Kepiting" : `Titik ${i + 1}`;
+            $("introSub").textContent = boss ? "Bos terakhir Peta Pantai" : `Peta ${MAP.name}`;
+            const written = boss ? ADVENTURE_BOSS_SIZE / 2 : ADVENTURE_WRITTEN[i] || 0;
+            const size = boss ? ADVENTURE_BOSS_SIZE : ADVENTURE_STOP_SIZE;
+            $("introRules").innerHTML = (boss
+                ? [`${size} soal campuran: pilihan ganda dan menulis kata.`, `Kamu punya ${ADVENTURE_BOSS_LIVES} nyawa. Salah jawab, nyawa berkurang satu.`, 'Bintang = sisa nyawa saat menang.']
+                : [`${size} soal${written ? `: ${size - written} pilihan ganda, ${written} menulis kata` : ' pilihan ganda'}.`, `Lulus jika benar minimal ${Math.ceil(size / 2)}. Semua benar = 3 bintang.`]
+            ).map((t) => `<li>${t}</li>`).join('') + (st.stars[i] ? `<li>Bintangmu sekarang: ${st.stars[i]}. Ulangi untuk menambah.</li>` : '');
+            show("intro");
+        }
+
+        function start() {
+            const boss = st.stop === BOSS;
+            st.quiz = boss ? shuffled(buildQuiz(ADVENTURE_BOSS_SIZE, ADVENTURE_BOSS_SIZE / 2)) : buildQuiz(ADVENTURE_STOP_SIZE, ADVENTURE_WRITTEN[st.stop] || 0);
+            st.answers = [];
+            st.lives = boss ? ADVENTURE_BOSS_LIVES : 0;
+            st.index = 0;
+            $("lives").hidden = !boss;
+            show("play");
+            renderQuestion();
+        }
+
+        function renderLives() { $("lives").innerHTML = Array.from({ length: ADVENTURE_BOSS_LIVES }, (_, i) => heartSvg(i < st.lives)).join(''); }
+
+        function renderQuestion() {
+            const w = st.quiz[st.index];
+            st.waiting = false;
+            $("progressBadge").textContent = `${st.index + 1} / ${st.quiz.length}`;
+            $("scoreBadge").textContent = `${st.answers.filter((a) => a.ok).length} benar`;
+            $("bar").style.width = `${(st.index / st.quiz.length) * 100}%`;
+            $("feedback").textContent = "";
+            $("feedback").className = "feedback";
+            $("nextBtn").hidden = true;
+            if (st.stop === BOSS) renderLives();
+            if (!w.written) {
+                $("promptLabel").textContent = "Arti dari";
+                $("promptWord").textContent = w.q;
+                $("answerForm").hidden = true;
+                $("choices").hidden = false;
+                $("choices").innerHTML = w.options.map((t, i) => `
+                    <button type="button" class="choice" data-i="${i}"><span class="key">${i + 1}</span><span class="t">${escapeHtml(t)}</span></button>`).join("");
+            } else {
+                $("promptLabel").textContent = "Bahasa Inggris dari";
+                $("promptWord").textContent = w.a;
+                $("choices").hidden = true;
+                $("answerForm").hidden = false;
+                $("answer").value = "";
+                $("answer").disabled = false;
+                $("answer").className = "input";
+                $("checkBtn").disabled = false;
+                $("answer").focus();
+            }
+        }
+
+        function record(ok, given) {
+            st.waiting = true;
+            st.answeredAt = Date.now();
+            st.answers.push({ ok, given });
+            const w = st.quiz[st.index];
+            if (!ok && st.stop === BOSS) { st.lives--; renderLives(); }
+            const lost = st.stop === BOSS && st.lives <= 0;
+            $("feedback").className = "feedback " + (ok ? "ok" : "bad");
+            $("feedback").textContent = ok ? "Benar!" : `Jawaban: ${w.written ? w.q : w.a}`;
+            $("scoreBadge").textContent = `${st.answers.filter((a) => a.ok).length} benar`;
+            $("bar").style.width = `${((st.index + 1) / st.quiz.length) * 100}%`;
+            $("nextBtn").textContent = lost || st.index + 1 >= st.quiz.length ? "Lihat hasil" : "Berikutnya";
+            $("nextBtn").hidden = false;
+            $("nextBtn").focus();
+        }
+
+        function pickChoice(i) {
+            const w = st.quiz[st.index];
+            if (st.waiting || w.written) return;
+            const answer = w.options.indexOf(w.a);
+            document.querySelectorAll("#choices .choice").forEach((b, j) => {
+                b.disabled = true;
+                if (j === answer) b.classList.add("is-ok");
+                else if (j === i) b.classList.add("is-bad");
+            });
+            record(i === answer, w.options[i]);
+        }
+
+        function checkWritten() {
+            const w = st.quiz[st.index];
+            if (st.waiting || !w.written) return;
+            const given = $("answer").value.trim();
+            if (!given) { $("answer").focus(); return; }
+            const ok = isAnswerCorrect(given, w.q);
+            $("answer").disabled = true;
+            $("answer").className = "input " + (ok ? "is-ok" : "is-bad");
+            $("checkBtn").disabled = true;
+            record(ok, given);
+        }
+
+        function next() {
+            if (!st.waiting || Date.now() - st.answeredAt < 300) return;
+            const lost = st.stop === BOSS && st.lives <= 0;
+            st.index++;
+            if (lost || st.index >= st.quiz.length) finish();
+            else renderQuestion();
+        }
+
+        // ---------- Hasil & simpan ----------
+        let walkFrom = null;
+        async function finish() {
+            const boss = st.stop === BOSS;
+            const correct = st.answers.filter((a) => a.ok).length;
+            const stars = boss ? (st.lives > 0 ? bossStars(st.lives) : 0) : stopStars(correct, st.quiz.length);
+            const before = st.stars[st.stop];
+            walkFrom = current();
+            $("doneStars").innerHTML = [1, 2, 3].map((n) => starSvg(n <= stars, 40)).join('');
+            $("doneScore").style.fontSize = boss ? "28px" : "";
+            $("doneScore").textContent = boss ? (stars ? "Raja Kepiting kalah!" : "Nyawa habis") : `${correct}/${st.quiz.length}`;
+            $("doneSub").innerHTML = boss
+                ? (stars ? `Peta ${escapeHtml(MAP.name)} selesai. Kamu mendapat Lencana Penjelajah ${escapeHtml(MAP.name)}.` : `Benar ${correct} soal. Coba lagi, kamu pasti bisa.`)
+                : (stars ? (st.stop + 1 < BOSS ? `benar · Titik ${st.stop + 2} terbuka` : 'benar · Raja Kepiting menunggumu') : `benar · Perlu minimal ${Math.ceil(st.quiz.length / 2)} benar untuk lulus`);
+            $("retryBtn").textContent = stars ? "Ulangi" : "Coba lagi";
+            $("doneSave").textContent = "";
+            show("done");
+            if (stars > before) {
+                st.stars[st.stop] = stars;
+                st.stars = adventureProgress(st.stars, MAP);
+                $("doneSave").textContent = st.teacher ? "Mode coba guru: progres tidak disimpan." : "Menyimpan progres...";
+                const ok = await saveProgress();
+                if (!st.teacher) $("doneSave").textContent = ok ? "Progres tersimpan." : "Progres tersimpan di HP ini dan akan dikirim lagi saat online.";
+            }
+        }
+
+        async function saveProgress() {
+            if (st.teacher) return true;
+            store.set(localKey(), st.stars);
+            try {
+                await updateDoc(doc(db, "users", st.uid), { [`adventure.${MAP.key}`]: st.stars });
+                return true;
+            } catch (e) {
+                console.warn("Gagal menyimpan petualangan:", e);
+                return false;
+            }
+        }
+
+        // ---------- Mulai ----------
+        function wordPool(packs) {
+            const collect = (list) => {
+                const seen = new Set(), out = [];
+                list.forEach((p) => (p.items || []).forEach((it) => {
+                    const key = normalizeAnswer(it.q);
+                    if (!key || !it.a || seen.has(key)) return;
+                    seen.add(key);
+                    out.push({ q: it.q, a: it.a });
+                }));
+                return out;
+            };
+            const easy = collect(packs.filter((p) => MAP.tiers.includes(Number(p.tier) || 1)));
+            return easy.length >= 16 ? easy : collect(packs);
+        }
+
+        let started = false;
+        onAuthStateChanged(auth, async (user) => {
+            if (!user) { location.href = "index.html"; return; }
+            if (user.email === ADMIN_EMAIL) { location.href = "admin.html"; return; }
+            if (started) return;
+            started = true;
+            st.uid = user.uid;
+            try {
+                const [snap, res] = await Promise.all([getDoc(doc(db, "users", user.uid)), window.loadQuestionPacks("kosakata")]);
+                if (!snap.exists() || res.status === "inactive") return message("Akun ini tidak aktif. Hubungi guru.");
+                if (res.status !== "ok") return message("Peta gagal dimuat. Periksa internet, lalu muat ulang halaman.");
+                const d = snap.data();
+                st.teacher = d.role === "Guru";
+                st.pet = d.pet || null;
+                st.wear = d.equipped || {};
+                st.pool = wordPool(res.packs);
+                if (st.pool.length < 4) return message("Petualangan belum tersedia: belum ada cukup paket kosakata untuk jenjangmu.");
+                // Progres: Firestore + cadangan HP (ambil bintang tertinggi), kirim ulang jika HP lebih maju
+                const remote = adventureProgress(d.adventure?.[MAP.key], MAP);
+                const local = adventureProgress(st.teacher ? [] : store.get(localKey()), MAP);
+                st.stars = adventureProgress(remote.map((n, i) => Math.max(n, local[i])), MAP);
+                if (!st.teacher && st.stars.some((n, i) => n > remote[i])) saveProgress();
+                renderMap();
+                // Wujud hewan dari tier (tanpa minggu berjalan, agar hemat baca)
+                if (st.pet && !st.teacher) {
+                    loadHistory().then((weeks) => {
+                        st.stage = stageForTier(tierFor(xpByUser(weeks, [])[user.uid] || 0).index);
+                        if (!$("mapView").hidden) renderMap();
+                    }).catch(() => {});
+                }
+            } catch (e) {
+                console.error(e);
+                message(`Peta gagal dimuat: ${escapeHtml(e.message)}`);
+            }
+        });
+
+        $("mapWrap").addEventListener("click", (e) => {
+            const b = e.target.closest(".stop");
+            if (b && !b.disabled) openStop(Number(b.dataset.i));
+        });
+        $("startBtn").addEventListener("click", start);
+        $("backBtn").addEventListener("click", () => renderMap());
+        $("toMapBtn").addEventListener("click", () => { renderMap(walkFrom); walkFrom = null; });
+        $("retryBtn").addEventListener("click", () => openStop(st.stop));
+        $("choices").addEventListener("click", (e) => {
+            const b = e.target.closest(".choice");
+            if (b) pickChoice(Number(b.dataset.i));
+        });
+        $("answerForm").addEventListener("submit", (e) => { e.preventDefault(); checkWritten(); });
+        $("nextBtn").addEventListener("click", next);
+        document.addEventListener("keydown", (e) => {
+            if ($("play").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+            if (st.waiting && e.key === "Enter" && document.activeElement !== $("nextBtn")) { e.preventDefault(); next(); return; }
+            const w = st.quiz[st.index], n = Number(e.key);
+            if (!st.waiting && w && !w.written && n >= 1 && n <= w.options.length) pickChoice(n - 1);
+        });
+    </script>
+    <!-- Dekorasi musiman (lampu header) -->
+    <script type="module" src="dekorasi.js?v=2026-12-04-2"></script>
+</body>
+</html>

@@ -409,6 +409,42 @@ export function holidayPhase(now = Date.now()) {
 }
 export const isHolidaySeason = (season) => season === HOLIDAY.season;
 
+// ---------- Peta Petualangan (petualangan.html) ----------
+// Hewan peliharaan berjalan di peta; tiap titik = kuis pendek dari kata
+// paket kosakata yang sudah terbit (jenjang siswa + Semua jenjang).
+// Tidak memberi poin peringkat/koin: hadiahnya bintang & lencana.
+// Progres: users/{uid}.adventure = { <key peta>: [bintang titik 1..n, bintang bos] },
+// tiap angka 0-3 (0 = belum lulus). Aturan isValidAdventure di firestore.rules
+// (key peta dan panjang daftar harus sama dengan di sini).
+// tiers: level paket yang diutamakan untuk soal peta itu (paket tanpa level = 1).
+export const ADVENTURE_MAPS = [
+    { key: "pantai", name: "Pantai", stops: 6, tiers: [1, 2] },
+];
+export const ADVENTURE_STOP_SIZE = 8;   // soal per titik
+export const ADVENTURE_BOSS_SIZE = 12;  // soal bos
+export const ADVENTURE_BOSS_LIVES = 3;  // nyawa bos
+// Soal menulis (arti -> kata Inggris) per titik, sisanya pilihan ganda; makin jauh makin banyak.
+export const ADVENTURE_WRITTEN = [0, 1, 2, 3, 3, 4];
+// Bintang titik: semua benar 3, salah maks. 2 -> 2, minimal separuh benar 1, kurang = belum lulus.
+export function stopStars(correct, total) {
+    if (correct >= total) return 3;
+    if (correct >= total - 2) return 2;
+    if (correct >= Math.ceil(total / 2)) return 1;
+    return 0;
+}
+// Bintang bos = sisa nyawa (0 = kalah)
+export const bossStars = (livesLeft) => Math.max(0, Math.min(3, livesLeft));
+// Rapikan progres dari Firestore/localStorage: daftar panjang stops+1, angka 0-3,
+// titik terkunci (sebelum titik sebelumnya lulus) dianggap 0.
+export function adventureProgress(raw, map) {
+    const list = Array.from({ length: map.stops + 1 }, (_, i) => {
+        const n = Number(Array.isArray(raw) ? raw[i] : 0);
+        return Number.isInteger(n) && n >= 0 && n <= 3 ? n : 0;
+    });
+    for (let i = 1; i < list.length; i++) if (!list[i - 1]) list[i] = 0;
+    return list;
+}
+
 // ---------- Tantangan Bersama (Musim Liburan Tahap 2) ----------
 // Semua siswa mengumpulkan poin bersama selama Musim Liburan (minggu Senin
 // 7, 14, 21, 28 Des = 7 Des - 3 Jan). Poin = poin mingguan biasa (paket guru

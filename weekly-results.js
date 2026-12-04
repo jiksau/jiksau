@@ -15,7 +15,7 @@ import { getApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.j
 import {
     getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, arrayUnion, query, where, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
-import { weeklyPoints, rankPlayers, finishedWeeks, seasonWeeks, weekKeyFor, weekEndMs, seasonRanking, HOLIDAY, FIRST_WEEK, TEAM, teamProgress } from "./ec-common.js?v=2026-12-04";
+import { weeklyPoints, rankPlayers, finishedWeeks, seasonWeeks, weekKeyFor, weekEndMs, seasonRanking, HOLIDAY, FIRST_WEEK, TEAM, teamProgress } from "./ec-common.js?v=2026-12-04-2";
 
 const db = () => getFirestore(getApp());
 const slim = (r) => ({ uid: r.uid, name: r.name || "Siswa", level: r.level || null, points: r.points, packs: r.packs, rank: r.rank });

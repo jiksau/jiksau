@@ -130,6 +130,20 @@ service cloud.firestore {
                 && request.time < timestamp.date(2027, 1, 3) + duration.value(17, 'h')));
     }
 
+    // Peta Petualangan (petualangan.html): adventure = { <peta>: [bintang] },
+    // tiap angka 0-3, panjang = jumlah titik + 1 (bos). Hanya tampilan
+    // (bintang & lencana), tidak memengaruhi poin/koin/peringkat.
+    // Peta baru: tambahkan key-nya di sini DAN di ADVENTURE_MAPS (ec-common.js).
+    function isStarList(l, size) {
+      return l is list && l.size() <= size && l.hasOnly([0, 1, 2, 3]);
+    }
+    function isValidAdventure(d) {
+      return !('adventure' in d)
+        || (d.adventure is map
+            && d.adventure.keys().hasOnly(['pantai'])
+            && (!('pantai' in d.adventure) || isStarList(d.adventure.pantai, 7)));
+    }
+
     // Kode kelas ada, aktif, dan jenjangnya sama dengan yang dipakai siswa.
     function isActiveCodeFor(code, level) {
       let path = /databases/$(database)/documents/classCodes/$(code);
@@ -159,13 +173,14 @@ service cloud.firestore {
 
       // Siswa hanya boleh memperbarui waktu masuk terakhir, waktu terakhir
       // menekan "Mengerti" di pengumuman (announceSeenAt, harus waktu
-      // sekarang), dan hewan peliharaannya (pet: jenis + nama).
+      // sekarang), hewan peliharaannya (pet: jenis + nama), barang toko, dan
+      // progres Peta Petualangan (adventure).
       // Nama, jenjang, peran (role), dan status aktif hanya bisa diubah admin.
       // Guru hanya boleh memperbarui waktu masuk terakhir (tanpa hewan/toko).
       allow update: if isAdmin()
         || (isOwner(uid)
             && request.resource.data.diff(resource.data).affectedKeys()
-                 .hasOnly(['lastLoginAt', 'announceSeenAt', 'pet', 'items', 'equipped'])
+                 .hasOnly(['lastLoginAt', 'announceSeenAt', 'pet', 'items', 'equipped', 'adventure'])
             && (resource.data.get('role', 'Student') != 'Guru'
                 || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLoginAt']))
             && (!('announceSeenAt' in request.resource.data.diff(resource.data).affectedKeys())
@@ -173,7 +188,8 @@ service cloud.firestore {
             && (!('pet' in request.resource.data.diff(resource.data).affectedKeys())
                 || isValidPet(request.resource.data.pet))
             && isValidShop(request.resource.data)
-            && isValidNewItems(request.resource.data, resource.data));
+            && isValidNewItems(request.resource.data, resource.data)
+            && isValidAdventure(request.resource.data));
 
       allow delete: if isAdmin();
     }
