@@ -409,6 +409,37 @@ export function holidayPhase(now = Date.now()) {
 }
 export const isHolidaySeason = (season) => season === HOLIDAY.season;
 
+// ---------- Tantangan Bersama (Musim Liburan Tahap 2) ----------
+// Semua siswa mengumpulkan poin bersama selama Musim Liburan (minggu Senin
+// 7, 14, 21, 28 Des = 7 Des - 3 Jan). Poin = poin mingguan biasa (paket guru
+// hasil terbaik + Tantangan Harian, tanpa bonus musim; latihan dan Kata
+// Sendiri tidak dihitung). Jika total mencapai target, semua siswa yang
+// menyumbang minimal 1 poin mendapat TEAM.prize (diberikan saat admin membuka
+// admin.html mulai 4 Jan 01.00 WIB, bersama hadiah juara).
+// target: diisi setelah minggu 30 Nov - 6 Des selesai (angka saran ada di
+// tab Skor admin). 0 = belum ditetapkan, bilah di Beranda belum tampil.
+export const TEAM = {
+    title: "Tantangan Bersama",
+    weeks: seasonWeeks(HOLIDAY.season),
+    target: 0,
+    prize: "syal-kembang-api",
+    prizeName: "Syal kembang api",
+};
+// weeks: [{week, ranking}] -> { total, players } (players = jumlah penyumbang)
+export function teamProgress(weeks) {
+    const uids = new Set();
+    let total = 0;
+    weeks.forEach((w) => (w.ranking || []).forEach((r) => {
+        if (!(r.points > 0)) return;
+        total += r.points;
+        uids.add(r.uid);
+    }));
+    return { total, players: uids.size, uids: [...uids] };
+}
+// Saran target dari total poin semua siswa dalam satu minggu: 4 minggu x 80%,
+// dibulatkan ke puluhan terdekat.
+export const teamTargetSuggestion = (weekTotal) => Math.round((weekTotal * 4 * 0.8) / 10) * 10;
+
 // "5 Okt – 1 Nov 2026" (Senin pertama sampai Minggu terakhir musim)
 export function seasonRangeLabel(season) {
     const weeks = seasonWeeks(season);

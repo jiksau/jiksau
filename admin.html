@@ -542,6 +542,15 @@
         <!-- ================= SKOR GAME ================= -->
         <section class="panel" id="panel-scores">
             <div class="card">
+                <h2>Poin Semua Siswa per Minggu</h2>
+                <p class="desc">Jumlah poin mingguan seluruh siswa (paket guru + Tantangan Harian, tanpa bonus musim). Dipakai untuk Tantangan Bersama Musim Liburan.</p>
+                <table class="responsive">
+                    <thead><tr><th>Minggu</th><th>Total poin</th><th>Siswa berpoin</th></tr></thead>
+                    <tbody id="weekTotalBody"><tr><td colspan="3" class="empty">Memuat...</td></tr></tbody>
+                </table>
+                <p class="desc" id="teamInfo"></p>
+            </div>
+            <div class="card">
                 <h2>Ringkasan per Siswa</h2>
                 <p class="desc">Dari <span id="scoreCount">100</span> latihan terakhir. Diurutkan dari yang paling rajin minggu ini.</p>
                 <div class="toolbar">
@@ -597,9 +606,10 @@
             firebaseConfig, ADMIN_EMAIL, LEVELS, levelLabel, USERNAME_PATTERN, normalizeUsername,
             loginIdToEmail, usernameFromEmail, isUsernameEmail, CLASS_CODE_PATTERN, normalizeClassCode,
             escapeHtml, friendlyAuthError, PACK_TYPES, PACK_ALL_LEVELS, packTypeLabel, packLevelLabel,
-            parsePackText, packToText, PACK_TIERS, announcementHtml, packStatus, PACK_STATUS_LABEL
-        } from "./ec-common.js?v=2026-11-26-10";
-        import { archiveFinishedWeeks, awardHolidayPrize } from "./weekly-results.js?v=2026-11-26-10";
+            parsePackText, packToText, PACK_TIERS, announcementHtml, packStatus, PACK_STATUS_LABEL,
+            TEAM, teamProgress, teamTargetSuggestion, finishedWeeks, weekKeyFor as teamWeekKey, weekRangeLabel as teamRangeLabel
+        } from "./ec-common.js?v=2026-12-04";
+        import { archiveFinishedWeeks, awardHolidayPrize, awardTeamPrize, getWeekResult, computeWeek } from "./weekly-results.js?v=2026-12-04";
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -649,7 +659,11 @@
                 .catch((e) => console.warn('Gagal menyimpan hasil mingguan:', e))
                 .then(() => awardHolidayPrize())
                 .then((n) => { if (n) console.info(`Hadiah Juara Musim Liburan diberikan ke ${n} siswa.`); })
-                .catch((e) => console.warn('Gagal memberikan hadiah Musim Liburan:', e));
+                .catch((e) => console.warn('Gagal memberikan hadiah Musim Liburan:', e))
+                // Hadiah Tantangan Bersama (hanya jika target tercapai)
+                .then(() => awardTeamPrize())
+                .then((n) => { if (n) console.info(`Hadiah Tantangan Bersama diberikan ke ${n} siswa.`); })
+                .catch((e) => console.warn('Gagal memberikan hadiah Tantangan Bersama:', e));
         });
         $('logoutButton').addEventListener('click', async () => {
             await signOut(auth);
@@ -1381,9 +1395,36 @@
         const SCORE_PAGE = 100, ROW_PAGE = 50;
         let scoreLimit = SCORE_PAGE, rowsShown = ROW_PAGE, stopScores = null;
 
+        // Total poin semua siswa: 4 minggu selesai terakhir + minggu ini (langsung),
+        // plus kemajuan Tantangan Bersama (TEAM di ec-common.js)
+        async function loadWeekTotals() {
+            try {
+                const now = teamWeekKey();
+                const keys = [now, ...finishedWeeks().slice(0, 4)];
+                const lists = await Promise.all(keys.map((k) => k === now ? computeWeek(k) : getWeekResult(k)));
+                const rows = keys.map((k, i) => ({ week: k, ...teamProgress([{ week: k, ranking: lists[i] }]) }));
+                $('weekTotalBody').innerHTML = rows.map((r) => `<tr>
+                    <td data-label="Minggu">${escapeHtml(teamRangeLabel(r.week))}${r.week === now ? ' (minggu ini, berjalan)' : ''}</td>
+                    <td data-label="Total poin"><b>${r.total.toLocaleString('id-ID')}</b></td>
+                    <td data-label="Siswa berpoin">${r.players}</td></tr>`).join('');
+                const last = rows[1];
+                const team = teamProgress(rows.filter((r) => TEAM.weeks.includes(r.week)).map((r, i) => ({ week: r.week, ranking: lists[rows.indexOf(r)] })));
+                const parts = [];
+                if (last) parts.push(`Saran target Tantangan Bersama dari minggu ${escapeHtml(teamRangeLabel(last.week))}: <b>${teamTargetSuggestion(last.total).toLocaleString('id-ID')}</b> poin (4 minggu x 80%).`);
+                parts.push(TEAM.target > 0
+                    ? `Target ditetapkan: <b>${TEAM.target.toLocaleString('id-ID')}</b> poin. Terkumpul sejauh ini (minggu Musim Liburan yang tampil di tabel): ${team.total.toLocaleString('id-ID')} poin dari ${team.players} siswa.`
+                    : 'Target belum ditetapkan (TEAM.target di ec-common.js), jadi bilah di Beranda belum tampil.');
+                $('teamInfo').innerHTML = parts.join(' ');
+            } catch (e) {
+                console.warn('Gagal memuat total poin mingguan:', e);
+                $('weekTotalBody').innerHTML = `<tr><td colspan="3" class="empty">Gagal memuat: ${escapeHtml(e.message)}</td></tr>`;
+            }
+        }
+
         function startScores() {
             if (scoresStarted) return;
             scoresStarted = true;
+            loadWeekTotals();
             const q = query(collection(db, 'gameScores'), orderBy('timestamp', 'desc'), limit(scoreLimit));
             stopScores = onSnapshot(q, (snap) => {
                 scores = snap.docs.map((d) => ({ id: d.id, ...d.data() }));

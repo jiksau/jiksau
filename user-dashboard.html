@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <title>Beranda - ExtraCourse</title>
-    <link rel="stylesheet" href="game-ui.css?v=2026-11-26-10">
+    <link rel="stylesheet" href="game-ui.css?v=2026-12-04">
     <style>
         body { visibility: hidden; } /* tampil setelah status login diketahui */
 
@@ -52,6 +52,14 @@
         .event-strip b { display: block; font-size: 15px; line-height: 1.35; color: var(--accent); }
         .event-strip small { display: block; font-size: 13px; line-height: 1.4; color: var(--muted); margin-top: 1px; }
         .event-strip .go { color: var(--accent); display: grid; place-items: center; }
+        /* Tantangan Bersama (Musim Liburan Tahap 2): bilah poin semua siswa */
+        .team-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 12px 14px 13px 16px; }
+        .team-card .kicker { display: block; font-size: 12px; color: var(--muted); }
+        .team-card b { display: block; font-size: 15px; line-height: 1.35; }
+        .team-card .bar { height: 8px; margin: 8px 0 6px; border-radius: 99px; background: var(--soft); overflow: hidden; }
+        .team-card .bar span { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
+        .team-card .bar.done span { background: var(--ok); }
+        .team-card .hint { display: block; font-size: 13px; line-height: 1.4; color: var(--muted); }
         .pack-week.todo { border: 2px solid var(--accent); padding: 13px 13px 13px 15px; }
         .pack-week.todo .go { color: var(--accent); }
 
@@ -141,6 +149,7 @@
 
     <main class="app">
         <a id="eventStrip" class="event-strip" href="toko.html" hidden></a>
+        <div id="teamCard" class="team-card" hidden></div>
         <div id="tierCard" class="tier-card" hidden></div>
         <a id="weekRank" class="week-rank" href="leaderboard.html" hidden></a>
         <a id="dailyCard" class="pack-week" href="harian.html" hidden></a>
@@ -176,20 +185,20 @@
         <a href="leaderboard.html"><svg class="ico" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg>Peringkat</a>
     </div></nav>
 
-    <script type="module" src="notifications.js?v=2026-11-26-10"></script>
-    <script type="module" src="announcements.js?v=2026-11-26-10"></script>
-    <script type="module" src="recap.js?v=2026-11-26-10"></script>
+    <script type="module" src="notifications.js?v=2026-12-04"></script>
+    <script type="module" src="announcements.js?v=2026-12-04"></script>
+    <script type="module" src="recap.js?v=2026-12-04"></script>
 
     <script type="module">
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
         import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
         import { getFirestore, setDoc, doc, getDoc, getDocs, collection, query, where, onSnapshot, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
-        import "./game-scores.js?v=2026-11-26-10"; // window.loadQuestionPacks & loadWeekPackPoints
-        import { firebaseConfig, ADMIN_EMAIL, levelLabel, usernameFromEmail, escapeHtml, weekKeyFor, weeklyPoints, packMaxPoints, scorePoints, dayKeyFor, HOLIDAY, isHolidayTime } from "./ec-common.js?v=2026-11-26-10";
-        import { dailyWords, DAILY_MIN_POOL } from "./daily.js?v=2026-11-26-10";
-        import { loadHistory } from "./weekly-results.js?v=2026-11-26-10";
-        import { TIERS, tierFor, xpByUser, tierBadge, coinsEarned, COIN_ICON } from "./tiers.js?v=2026-11-26-10";
-        import { PET_SPECIES, PET_NAME_MAX, STAGES, stageForTier, nextStageTier, petSvg, speciesOf, itemById, publicPet } from "./pets.js?v=2026-11-26-10";
+        import "./game-scores.js?v=2026-12-04"; // window.loadQuestionPacks & loadWeekPackPoints
+        import { firebaseConfig, ADMIN_EMAIL, levelLabel, usernameFromEmail, escapeHtml, weekKeyFor, weeklyPoints, packMaxPoints, scorePoints, dayKeyFor, HOLIDAY, isHolidayTime, TEAM, teamProgress } from "./ec-common.js?v=2026-12-04";
+        import { dailyWords, DAILY_MIN_POOL } from "./daily.js?v=2026-12-04";
+        import { loadHistory, loadTeamWeeks } from "./weekly-results.js?v=2026-12-04";
+        import { TIERS, tierFor, xpByUser, tierBadge, coinsEarned, COIN_ICON } from "./tiers.js?v=2026-12-04";
+        import { PET_SPECIES, PET_NAME_MAX, STAGES, stageForTier, nextStageTier, petSvg, speciesOf, itemById, publicPet } from "./pets.js?v=2026-12-04";
         // Salin hewan ke pets/{uid} (dibaca papan peringkat) jika belum sama
         async function syncPublicPet() {
             const pub = publicPet(myPet, myEquipped);
@@ -298,6 +307,7 @@
                 // Hanya paket soal guru, hasil terbaik per paket (sama dengan papan peringkat)
                 const scores = snap.docs.map((d) => d.data());
                 renderTier(uid, weeklyPoints(scores));
+                renderTeam(uid, weeklyPoints(scores));
                 const toMap = (list) => Object.fromEntries(weeklyPoints(list).map((r) => [r.uid, r.points]));
                 const all = toMap(scores);
                 const same = level ? toMap(scores.filter((s) => s.level === level)) : {};
@@ -347,6 +357,28 @@
                         : `Sekali sehari, ${each} poin per jawaban benar.`}</small></div>
                 <span class="go">${CHEV}</span>`;
             box.hidden = false;
+        }
+
+        // Tantangan Bersama: poin semua siswa selama Musim Liburan (TEAM di ec-common.js).
+        // Tampil hanya jika target sudah ditetapkan dan minggu pertama sudah mulai.
+        async function renderTeam(uid, currentRows) {
+            if (!(TEAM.target > 0) || !isHolidayTime() || weekKeyFor() < TEAM.weeks[0]) return;
+            try {
+                const { total, uids } = teamProgress(await loadTeamWeeks(currentRows));
+                const pct = Math.min(100, Math.round((total / TEAM.target) * 100));
+                const done = total >= TEAM.target;
+                const fmt = (n) => n.toLocaleString('id-ID');
+                const mine = uids.includes(uid);
+                $('teamCard').innerHTML = `<small class="kicker">${TEAM.title} · sampai 3 Jan</small>
+                    <b>${fmt(total)} / ${fmt(TEAM.target)} poin</b>
+                    <div class="bar${done ? ' done' : ''}"><span style="width:${pct}%"></span></div>
+                    <small class="hint">${done
+                        ? `Target tercapai. Semua penyumbang mendapat ${TEAM.prizeName} setelah 3 Jan.${mine ? ' Kamu termasuk.' : ' Dapatkan 1 poin untuk ikut.'}`
+                        : `Poin semua siswa dijumlahkan. Jika target tercapai, semua penyumbang mendapat ${TEAM.prizeName}.${mine ? ' Kamu sudah ikut menyumbang.' : ''}`}</small>`;
+                $('teamCard').hidden = false;
+            } catch (e) {
+                console.warn('Gagal memuat Tantangan Bersama:', e);
+            }
         }
 
         // Tanda event Musim Liburan di atas Beranda (HOLIDAY di ec-common.js)
@@ -559,6 +591,6 @@
         }
     </script>
     <!-- Dekorasi musiman (lampu header; salju/kembang api hanya di Beranda) -->
-    <script type="module" src="dekorasi.js?v=2026-11-26-10"></script>
+    <script type="module" src="dekorasi.js?v=2026-12-04"></script>
 </body>
 </html>

@@ -15,7 +15,7 @@ import { getApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.j
 import {
     getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, arrayUnion, query, where, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
-import { weeklyPoints, rankPlayers, finishedWeeks, seasonWeeks, weekKeyFor, weekEndMs, seasonRanking, HOLIDAY, FIRST_WEEK } from "./ec-common.js?v=2026-11-26-10";
+import { weeklyPoints, rankPlayers, finishedWeeks, seasonWeeks, weekKeyFor, weekEndMs, seasonRanking, HOLIDAY, FIRST_WEEK, TEAM, teamProgress } from "./ec-common.js?v=2026-12-04";
 
 const db = () => getFirestore(getApp());
 const slim = (r) => ({ uid: r.uid, name: r.name || "Siswa", level: r.level || null, points: r.points, packs: r.packs, rank: r.rank });
@@ -95,6 +95,41 @@ export async function awardHolidayPrize() {
         if (!snap.exists() || (snap.data().items || []).includes(HOLIDAY.prize)) continue;
         await updateDoc(snap.ref, { items: arrayUnion(HOLIDAY.prize) });
         given++;
+    }
+    try { localStorage.setItem(mark, "1"); } catch { /* abaikan */ }
+    return given;
+}
+
+// Tantangan Bersama: peringkat tiap minggu yang sudah berjalan [{week, ranking}].
+// currentRanking (opsional): peringkat minggu ini yang sudah dihitung halaman,
+// supaya gameScores minggu ini tidak dibaca dua kali.
+export async function loadTeamWeeks(currentRanking = null) {
+    const now = weekKeyFor();
+    const keys = TEAM.weeks.filter((k) => k <= now);
+    const lists = await Promise.all(keys.map((k) => k === now
+        ? (currentRanking ? Promise.resolve(currentRanking) : computeWeek(k))
+        : getWeekResult(k)));
+    return keys.map((k, i) => ({ week: k, ranking: lists[i] }));
+}
+
+// Khusus admin: hadiah Tantangan Bersama (TEAM.prize) untuk semua siswa yang
+// menyumbang minimal 1 poin, HANYA jika total mencapai TEAM.target. Berjalan
+// setelah minggu terakhir selesai + 1 jam kelonggaran, sesudah archiveFinishedWeeks.
+// Aman dijalankan berkali-kali (yang sudah punya dilewati; ditandai di browser admin).
+export async function awardTeamPrize() {
+    if (!(TEAM.target > 0)) return 0;
+    if (Date.now() < weekEndMs(TEAM.weeks[TEAM.weeks.length - 1]) + 60 * 60 * 1000) return 0;
+    const mark = `ec-team-prize-${HOLIDAY.season}`;
+    try { if (localStorage.getItem(mark)) return 0; } catch { /* abaikan */ }
+    const { total, uids } = teamProgress(await loadTeamWeeks());
+    let given = 0;
+    if (total >= TEAM.target) {
+        for (const uid of uids) {
+            const snap = await getDoc(doc(db(), "users", uid));
+            if (!snap.exists() || (snap.data().items || []).includes(TEAM.prize)) continue;
+            await updateDoc(snap.ref, { items: arrayUnion(TEAM.prize) });
+            given++;
+        }
     }
     try { localStorage.setItem(mark, "1"); } catch { /* abaikan */ }
     return given;

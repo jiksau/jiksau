@@ -141,6 +141,7 @@ export const SHOP_ITEMS = [
     // Hadiah (tidak dijual, harga 0 agar tidak mengurangi saldo): diberikan
     // admin. Siswa tidak bisa menambahkannya sendiri (firestore.rules).
     { id: "topi-santa-emas", slot: "head", name: "Topi Santa emas", price: 0, edition: "liburan-2026", prize: "Hadiah Juara 1–3 Musim Liburan" },
+    { id: "syal-kembang-api", slot: "neck", name: "Syal kembang api", price: 0, edition: "liburan-2026", prize: "Hadiah Tantangan Bersama, jika target tercapai", prizeTag: "Hadiah bersama" },
 ];
 export const SHOP_SLOTS = [
     { key: "head", name: "Kepala" }, { key: "face", name: "Wajah" },
@@ -215,6 +216,14 @@ function drawNeck(id, cx, ny, w) {
             <path d="M${cx - w * .8} ${ny + 1.5}Q${cx} ${ny + 10} ${cx + w * .8} ${ny + 1.5}" fill="none" stroke="#fbfaf5" stroke-width="1.8" stroke-dasharray="2.5 3"/>
             <path d="M${cx + w * .35} ${ny + 4}l${w * .15} ${w * .9}l${w * .32} -${w * .1}l-${w * .12} -${w * .85}z" fill="#3f8f5a" ${OUT}/>
             <path d="M${cx + w * .41} ${ny + 4 + w * .3}l${w * .34} -${w * .04}M${cx + w * .46} ${ny + 4 + w * .6}l${w * .34} -${w * .05}" stroke="#d94848" stroke-width="2"/>`;
+        // Syal navy dengan percikan kembang api emas & merah muda (hadiah Tantangan Bersama)
+        case "syal-kembang-api": return `<path d="M${cx - w} ${ny - 3}Q${cx} ${ny + 7} ${cx + w} ${ny - 3}l1 6Q${cx} ${ny + 14} ${cx - w - 1} ${ny + 3}z" fill="#2b3a6b" ${OUT}/>
+            <path d="M${cx + w * .35} ${ny + 4}l${w * .15} ${w * .9}l${w * .32} -${w * .1}l-${w * .12} -${w * .85}z" fill="#2b3a6b" ${OUT}/>
+            <g stroke-width="1.4" stroke-linecap="round">
+                <path d="M${cx - w * .45} ${ny + 3.5}m-2.4 0h4.8m-2.4 -2.4v4.8m-1.7 -4.1l3.4 3.4m0 -3.4l-3.4 3.4" stroke="#f2c23e"/>
+                <path d="M${cx + w * .1} ${ny + 5}m-1.8 0h3.6m-1.8 -1.8v3.6" stroke="#f28bb0"/>
+                <path d="M${cx + w * .6} ${ny + w * .55}m-1.8 0h3.6m-1.8 -1.8v3.6m-1.3 -3.1l2.6 2.6m0 -2.6l-2.6 2.6" stroke="#f2c23e"/>
+            </g>`;
         case "medali": return `<path d="M${cx - w * .7} ${ny - 4}L${cx} ${ny + w * .55}L${cx + w * .7} ${ny - 4}" fill="none" stroke="#4a6fd8" stroke-width="4"/>
             <circle cx="${cx}" cy="${ny + w * .78}" r="${w * .33}" fill="#f6cf4a" stroke="#c9961a" stroke-width="1.8"/>
             <path d="M${cx} ${ny + w * .62}l1.4 2.8l3 .4l-2.2 2.1l.6 3l-2.8 -1.5l-2.8 1.5l.6 -3l-2.2 -2.1l3 -.4z" fill="#fff6d6"/>`;
