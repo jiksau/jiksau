@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <title>Toko - ExtraCourse</title>
-    <link rel="stylesheet" href="game-ui.css?v=2026-12-05-5">
+    <link rel="stylesheet" href="game-ui.css?v=2026-12-05-6">
     <style>
         body { visibility: hidden; }
         .coin-ico { vertical-align: -4px; flex: none; }
@@ -97,10 +97,10 @@
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
         import { getFirestore, doc, getDoc, updateDoc, setDoc, getDocs, collection, query, where } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
-        import { firebaseConfig, ADMIN_EMAIL, escapeHtml, weekKeyFor, HOLIDAY, isHolidayTime, adventureBadges } from "./ec-common.js?v=2026-12-05-5";
-        import { loadHistory, computeWeek } from "./weekly-results.js?v=2026-12-05-5";
-        import { TIERS, tierFor, xpByUser, coinsEarned, duelCoins, COIN_ICON } from "./tiers.js?v=2026-12-05-5";
-        import { SHOP_ITEMS, SHOP_SLOTS, itemById, itemSvg, petSvg, speciesOf, stageForTier, STAGES, publicPet, isForSale, spentCoins } from "./pets.js?v=2026-12-05-5";
+        import { firebaseConfig, ADMIN_EMAIL, escapeHtml, weekKeyFor, HOLIDAY, isHolidayTime, adventureBadges } from "./ec-common.js?v=2026-12-05-6";
+        import { loadHistory, computeWeek } from "./weekly-results.js?v=2026-12-05-6";
+        import { TIERS, tierFor, xpByUser, coinsEarned, duelCoins, COIN_ICON } from "./tiers.js?v=2026-12-05-6";
+        import { SHOP_ITEMS, SHOP_SLOTS, itemById, itemSvg, petSvg, speciesOf, stageForTier, STAGES, publicPet, isForSale, spentCoins } from "./pets.js?v=2026-12-05-6";
 
         const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -115,8 +115,8 @@
         }
 
         // st: data siswa; tryOn: barang yang sedang dicoba (belum disimpan)
-        const st = { uid: null, pet: null, petChanges: 0, items: [], equipped: {}, earned: 0, tier: null, slot: 'head', selected: null, busy: false };
-        const spent = () => spentCoins(st.items, st.petChanges);
+        const st = { uid: null, pet: null, petChanges: 0, pantry: null, items: [], equipped: {}, earned: 0, tier: null, slot: 'head', selected: null, busy: false };
+        const spent = () => spentCoins(st.items, st.petChanges, st.pantry);
         const balance = () => Math.max(0, st.earned - spent());
         const fmt = (n) => n.toLocaleString('id-ID');
         // Masa event Musim Liburan: barang edisi terbatas bisa dibeli
@@ -146,6 +146,7 @@
                 const d = snap.data();
                 st.pet = d.pet || null;
                 st.petChanges = Number(d.petChanges) || 0;
+                st.pantry = d.pantry || null;
                 st.items = Array.isArray(d.items) ? d.items.filter((id) => itemById(id)) : [];
                 st.equipped = { ...(d.equipped || {}) };
                 st.badges = adventureBadges(d.adventure);
@@ -318,8 +319,8 @@
         $('content').addEventListener('click', onClick);
         $('bar').addEventListener('click', onClick);
     </script>
-    <script type="module" src="notifications.js?v=2026-12-05-5"></script>
+    <script type="module" src="notifications.js?v=2026-12-05-6"></script>
     <!-- Dekorasi musiman (lampu header; salju/kembang api hanya di Beranda) -->
-    <script type="module" src="dekorasi.js?v=2026-12-05-5"></script>
+    <script type="module" src="dekorasi.js?v=2026-12-05-6"></script>
 </body>
 </html>

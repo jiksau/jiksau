@@ -21,8 +21,10 @@ export const PET_NAME_MAX = 16;
 export const PET_CHANGE_PRICE = 150;
 export const PET_RENAME_DAYS = 7;
 // Koin terpakai = harga barang dimiliki + biaya ganti jenis hewan
-export const spentCoins = (items, petChanges = 0) =>
-    (items || []).reduce((s, id) => s + (itemById(id)?.price || 0), 0) + (Number(petChanges) || 0) * PET_CHANGE_PRICE;
+// pantry (makanan.js): spent = koin untuk beli Biskuit, reward = koin hadiah runtunan (mengurangi pengeluaran)
+export const spentCoins = (items, petChanges = 0, pantry = null) =>
+    (items || []).reduce((s, id) => s + (itemById(id)?.price || 0), 0) + (Number(petChanges) || 0) * PET_CHANGE_PRICE
+    + (Number(pantry?.spent) || 0) - (Number(pantry?.reward) || 0);
 
 export const STAGES = ["Telur", "Bayi", "Anak", "Remaja", "Dewasa", "Legenda"];
 

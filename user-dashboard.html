@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <title>Beranda - ExtraCourse</title>
-    <link rel="stylesheet" href="game-ui.css?v=2026-12-05-5">
+    <link rel="stylesheet" href="game-ui.css?v=2026-12-05-6">
     <style>
         body { visibility: hidden; } /* tampil setelah status login diketahui */
 
@@ -162,10 +162,24 @@
         .ev .foot b { color: #ffd36a; }
         .ev .foot .go { font-weight: 800; white-space: nowrap; }
         /* ===== Panel hewan (gaya game) ===== */
-        .home-card { height: 360px; background: linear-gradient(180deg, #bfe6ff 0%, #e3f4ff 55%, #9fd68a 55.2%, #7cc46a 100%); }
+        .home-card { height: 386px; background: linear-gradient(180deg, #bfe6ff 0%, #e3f4ff 55%, #9fd68a 55.2%, #7cc46a 100%); }
         .home-card .scene { bottom: 0; }
-        .home-card .pet-stage { bottom: 104px; }
-        .home-card .pick { bottom: 128px; }
+        .home-card .pet-stage { bottom: 128px; }
+        .home-card .pick { bottom: 150px; }
+        /* Makanan hewan: meter KENYANG di panel + tombol mangkuk (makanan.js) */
+        .hud .fv { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 10.5px; font-weight: 900; letter-spacing: .06em; }
+        .hud .fv .bx { display: flex; gap: 3px; }
+        .hud .fv .bx i { width: 16px; height: 10px; border-radius: 3px; background: rgba(255,255,255,.16); }
+        .hud .fv .bx i.on { background: #ff9f5a; box-shadow: 0 0 6px rgba(255,159,90,.7); }
+        .hud .fv .bx.low i.on { background: #ff6b6b; }
+        .hud .fv em { margin-left: auto; font-style: normal; font-weight: 700; letter-spacing: 0; opacity: .8; }
+        .feed-btn { position: absolute; left: 14px; bottom: 162px; width: 58px; height: 58px; border-radius: 50%; border: 3px solid #fff; background: #ffd36a; box-shadow: 0 4px 0 #e0a92b, 0 6px 14px rgba(0,0,0,.2); display: grid; place-items: center; cursor: pointer; padding: 0; }
+        .feed-btn svg { width: 34px; height: 34px; }
+        .feed-btn .n { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 99px; background: #ef5a5a; color: #fff; font-size: 12px; font-weight: 900; display: grid; place-items: center; border: 2px solid #fff; }
+        .feed-btn .lb { position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 11px; font-weight: 900; color: #1f3a1a; text-shadow: 0 1px 0 rgba(255,255,255,.7); }
+        .feed-btn.hungry { animation: feedNudge 1.6s ease-in-out infinite; }
+        @keyframes feedNudge { 0%, 70%, 100% { transform: rotate(0); } 78% { transform: rotate(-10deg); } 86% { transform: rotate(10deg); } 94% { transform: rotate(-5deg); } }
+        @media (prefers-reduced-motion: reduce) { .feed-btn.hungry { animation: none; } }
         .hud { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 10px 12px; border-radius: 18px; color: #fff;
             background: linear-gradient(180deg, rgba(31,42,90,.92), rgba(22,30,66,.95)); box-shadow: 0 6px 16px rgba(10,20,50,.35); border: 1px solid rgba(255,255,255,.12); }
         .hud .r1 { display: flex; align-items: center; gap: 10px; }
@@ -304,21 +318,22 @@
         <a href="leaderboard.html"><svg class="ico" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg>Peringkat</a>
     </div></nav>
 
-    <script type="module" src="notifications.js?v=2026-12-05-5"></script>
-    <script type="module" src="announcements.js?v=2026-12-05-5"></script>
-    <script type="module" src="recap.js?v=2026-12-05-5"></script>
+    <script type="module" src="notifications.js?v=2026-12-05-6"></script>
+    <script type="module" src="announcements.js?v=2026-12-05-6"></script>
+    <script type="module" src="recap.js?v=2026-12-05-6"></script>
 
     <script type="module">
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
         import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
         import { getFirestore, setDoc, doc, getDoc, getDocs, collection, query, where, onSnapshot, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
-        import "./game-scores.js?v=2026-12-05-5"; // window.loadQuestionPacks & loadWeekPackPoints
-        import { firebaseConfig, ADMIN_EMAIL, levelLabel, usernameFromEmail, escapeHtml, weekKeyFor, weeklyPoints, packMaxPoints, scorePoints, dayKeyFor, HOLIDAY, isHolidayTime, TEAM, teamProgress, ADVENTURE_MAPS, adventureProgress, adventureBadges, adventureBadgeSvg } from "./ec-common.js?v=2026-12-05-5";
-        import { openProfile } from "./profil.js?v=2026-12-05-5";
-        import { dailyWords, DAILY_MIN_POOL } from "./daily.js?v=2026-12-05-5";
-        import { loadHistory, loadTeamWeeks } from "./weekly-results.js?v=2026-12-05-5";
-        import { TIERS, tierFor, xpByUser, tierBadge, coinsEarned, duelCoins, COIN_ICON } from "./tiers.js?v=2026-12-05-5";
-        import { PET_SPECIES, PET_NAME_MAX, STAGES, stageForTier, nextStageTier, petSvg, speciesOf, itemById, itemSvg, publicPet, spentCoins, PET_CHANGE_PRICE, PET_RENAME_DAYS } from "./pets.js?v=2026-12-05-5";
+        import "./game-scores.js?v=2026-12-05-6"; // window.loadQuestionPacks & loadWeekPackPoints
+        import { firebaseConfig, ADMIN_EMAIL, levelLabel, usernameFromEmail, escapeHtml, weekKeyFor, weeklyPoints, packMaxPoints, scorePoints, dayKeyFor, HOLIDAY, isHolidayTime, TEAM, teamProgress, ADVENTURE_MAPS, adventureProgress, adventureBadges, adventureBadgeSvg } from "./ec-common.js?v=2026-12-05-6";
+        import { openProfile } from "./profil.js?v=2026-12-05-6";
+        import { BOWL_SVG, FULL_MAX, fullNow, foodCount, claimFood, useFood, buyBiscuit, openFeed, foodToast } from "./makanan.js?v=2026-12-05-6";
+        import { dailyWords, DAILY_MIN_POOL } from "./daily.js?v=2026-12-05-6";
+        import { loadHistory, loadTeamWeeks } from "./weekly-results.js?v=2026-12-05-6";
+        import { TIERS, tierFor, xpByUser, tierBadge, coinsEarned, duelCoins, COIN_ICON } from "./tiers.js?v=2026-12-05-6";
+        import { PET_SPECIES, PET_NAME_MAX, STAGES, stageForTier, nextStageTier, petSvg, speciesOf, itemById, itemSvg, publicPet, spentCoins, PET_CHANGE_PRICE, PET_RENAME_DAYS } from "./pets.js?v=2026-12-05-6";
         // Salin hewan ke pets/{uid} (dibaca papan peringkat) jika belum sama
         async function syncPublicPet() {
             const pub = publicPet(myPet, myEquipped, myBadges);
@@ -329,7 +344,7 @@
                 await setDoc(doc(db, 'pets', myUid), pub);
             } catch (e) { console.warn('Gagal menyalin hewan:', e); }
         }
-        let myName = '', myLevel = '', myXp = 0, myPet = null, myUid = null, tierRender = null, myItems = [], myEquipped = {}, myPetChanges = 0, myRenamedAt = null, myCoins = 0, myBadges = [];
+        let myName = '', myLevel = '', myXp = 0, myPet = null, myUid = null, tierRender = null, myItems = [], myEquipped = {}, myPetChanges = 0, myRenamedAt = null, myCoins = 0, myBadges = [], myPantry = null;
 
         const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -368,6 +383,7 @@
                     myBadges = adventureBadges(data.adventure);
                     myPetChanges = Number(data.petChanges) || 0;
                     myRenamedAt = data.petRenamedAt?.toMillis?.() ?? null;
+                    myPantry = data.pantry || null;
                     syncPublicPet();
                     myUid = user.uid;
                     myName = data.name || ''; myLevel = data.level || '';
@@ -434,7 +450,7 @@
             }
             renderHome(uid, rows);
             renderTeam(uid, rows);
-            loadMissions(uid, data, scores);
+            loadMissions(uid, data, scores, rows);
         }
 
         // ---------- Kata hari ini (balon bicara hewan) ----------
@@ -453,6 +469,7 @@
         const wordsReady = loadWords();
         function bubbleHtml(first) {
             if (!myPet) return 'Halo! Pilih aku jadi teman belajarmu.';
+            if (first && canFeed() && fullNow(myPantry, dayKeyFor()) === 0) return foodCount(myPantry) ? 'Aku lapar... ada biskuit? Ketuk mangkuk di kiri ya.' : 'Aku lapar... Selesaikan Misi hari ini untuk dapat biskuit.';
             if (!wordPool.length) return `Halo! Aku <b>${escapeHtml(myPet.name)}</b>. Ayo main game hari ini!`;
             const w = wordPool[wordIdx % wordPool.length];
             return `${first ? 'Kata hari ini' : 'Kata lain'}: <b>${escapeHtml(w.q)}</b> artinya <b>${escapeHtml(w.a)}</b>.${first ? ' Ketuk aku untuk kata lain!' : ''}`;
@@ -482,7 +499,7 @@
             try {
                 const [weeks, , duels] = await Promise.all([loadHistory(), wordsReady, window.loadMyDuels().catch(() => [])]);
                 const xp = xpByUser(weeks, current)[uid] || 0;
-                const coins = Math.max(0, coinsEarned(weeks, current, uid) + duelCoins(duels, uid) - spentCoins(myItems, myPetChanges));
+                const coins = Math.max(0, coinsEarned(weeks, current, uid) + duelCoins(duels, uid) - spentCoins(myItems, myPetChanges, myPantry));
                 myCoins = coins;
                 myXp = xp;
                 const t = tierFor(xp);
@@ -501,6 +518,7 @@
                 const bg = wear.bg;
                 delete wear.bg;
                 const box = $('homeCard');
+                myStage = stage;
                 box.innerHTML = `
                     <div class="scene" aria-hidden="true">${bg ? sceneSvg(bg) : GARDEN_SVG}</div>
                     <div class="bubble" id="bubble" aria-live="polite">${bubbleHtml(true)}</div>
@@ -509,12 +527,15 @@
                     </div>
                     <button type="button" class="pet-stage" id="petBtn" aria-label="${myPet ? 'Sapa ' + escapeHtml(myPet.name) : 'Pilih hewan'}">${petSvg(myPet?.species || 'kucing', myPet ? stage : 0, 170, 'pet-svg', wear)}</button>
                     ${myPet ? '' : '<button type="button" class="btn pick" id="petPick">Pilih hewan</button>'}
+                    <span id="feedSlot"></span>
                     <div class="hud">
                         <div class="r1"><span class="sh">${tierBadge(t, 30)}</span>
                             <span class="nm"><b>${myPet ? escapeHtml(myPet.name) : 'Telur misterius'}</b>${myPet ? `<span class="st">${STAGES[stage]}</span>` : ''}${up ? '<span class="st up">Naik!</span>' : ''}<small>${escapeHtml(t.label)} · ${nextText}</small></span>
                             <span class="acts"><button type="button" id="myProfile" aria-label="Profil saya" title="Profil saya">${HUD_ICON.user}</button><button type="button" id="ladderBtn" aria-expanded="false" aria-label="Semua tier" title="Semua tier">${HUD_ICON.stairs}</button>${myPet ? `<button type="button" id="petEdit" aria-label="Ubah hewan" title="Ubah hewan">${HUD_ICON.pen}</button>` : ''}</span></div>
                         <div class="xp"><i style="width:${Math.max(3, Math.round(t.progress * 100))}%;background:linear-gradient(90deg, ${t.color}, ${t.next ? t.next.light : t.light})"></i><span>${xp.toLocaleString('id-ID')}${t.next ? ' / ' + t.next.xp.toLocaleString('id-ID') : ''} XP</span></div>
+                        <div id="fullRow"></div>
                     </div>`;
+                renderFeed();
                 const ladder = $('ladderCard');
                 ladder.innerHTML = `<div class="ladder">
                         ${myPet ? `<div class="pet-stages">${[1, 2, 3, 4, 5].map((st) => `<div class="${st > stage ? 'locked' : ''}${st === stage ? ' cur' : ''}">${petSvg(myPet.species, st > stage ? 0 : st, 48)}<span>${STAGES[st]}</span></div>`).join('')}</div>` : ''}
@@ -538,6 +559,7 @@
                 $('myProfile').addEventListener('click', () => openProfile({ uid, name: myName, level: myLevel, xp: myXp, myUid: uid,
                     pet: myPet ? { ...myPet, equipped: myEquipped, badges: myBadges } : null }));
                 tierRender = () => renderHome(uid, current);
+                feedUid = uid;
                 $('ladderBtn').addEventListener('click', (e) => {
                     const open = ladder.hidden;
                     ladder.hidden = !open;
@@ -549,10 +571,78 @@
             }
         }
 
+        // ---------- Makanan hewan (makanan.js, users.pantry) ----------
+        // Bisa diberi makan setelah telur menetas (tahap >= 1). Tidak memengaruhi poin/peringkat.
+        let myStage = 0, feedUid = null;
+        const canFeed = () => !!myPet && myStage >= 1;
+        function renderFeed() {
+            const slot = $('feedSlot'), row = $('fullRow');
+            if (!slot || !row) return;
+            if (!canFeed()) { slot.innerHTML = ''; row.innerHTML = ''; return; }
+            const today = dayKeyFor();
+            const full = fullNow(myPantry, today), n = foodCount(myPantry);
+            row.innerHTML = `<div class="fv"><span>KENYANG</span><span class="bx${full <= 1 ? ' low' : ''}" aria-label="Kenyang ${full} dari ${FULL_MAX}">${Array.from({ length: FULL_MAX }, (_, i) => `<i class="${i < full ? 'on' : ''}"></i>`).join('')}</span><em>${full === 0 ? 'Lapar' : full >= FULL_MAX ? 'Kenyang sekali' : full <= 1 ? 'Mulai lapar' : 'Senang'}</em></div>`;
+            slot.innerHTML = `<button type="button" class="feed-btn${full === 0 ? ' hungry' : ''}" id="feedBtn" aria-label="Beri makan, ${n} makanan">${BOWL_SVG}${n ? `<span class="n">${n}</span>` : ''}<span class="lb">Beri makan</span></button>`;
+            $('feedBtn').addEventListener('click', openFeedSheet);
+        }
+        async function savePantry(p, extra = {}) {
+            await updateDoc(doc(db, 'users', feedUid), { pantry: { ...p, ...extra } });
+        }
+        function openFeedSheet() {
+            openFeed({
+                getState: () => ({ pantry: myPantry || {}, coins: myCoins, today: dayKeyFor(), petName: myPet?.name || 'hewanmu' }),
+                onUse: async (key) => {
+                    const r = useFood(myPantry, key, dayKeyFor());
+                    if (!r) return false;
+                    try {
+                        await savePantry(r.pantry, r.reward ? { rewardAt: serverTimestamp() } : {});
+                    } catch (e) { console.warn('Gagal memberi makan:', e); return false; }
+                    if (r.reward) {
+                        // rewardAt asli dari server dipakai untuk simpan berikutnya
+                        const s = await getDoc(doc(db, 'users', feedUid));
+                        myPantry = s.data()?.pantry || r.pantry;
+                    } else myPantry = r.pantry;
+                    if (r.reward && tierRender) tierRender(); else renderFeed();
+                    const bub = $('bubble'), b = $('petBtn');
+                    if (bub) { bub.innerHTML = r.reward ? 'Enak! 7 hari berturut-turut, kamu dapat <b>20 koin</b>!' : key === 'o' ? 'Seru! Main lagi besok ya!' : 'Enak! Terima kasih!'; bub.classList.remove('pop'); void bub.offsetWidth; bub.classList.add('pop'); }
+                    if (b) { b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop'); }
+                    return true;
+                },
+                onBuy: async () => {
+                    const p = buyBiscuit(myPantry, dayKeyFor(), myCoins);
+                    if (!p) return;
+                    try { await savePantry(p); } catch (e) { console.warn('Gagal membeli:', e); return; }
+                    myPantry = p;
+                    myCoins -= 10;
+                    const c = document.querySelector('.home-chips .hc.shop span');
+                    if (c) c.textContent = myCoins.toLocaleString('id-ID');
+                    renderFeed();
+                },
+            });
+        }
+        // Hadiah makanan dari Misi hari ini, bos peta, dan Tantangan Bersama (sekali per minggu)
+        async function claimPantry(uid, data, missions, weekRows) {
+            if (!myPet) return;
+            try {
+                // Bola: hanya bos yang tercatat di server (firestore.rules memeriksa hal yang sama)
+                const bosses = ADVENTURE_MAPS.filter((m) => { const a = data.adventure?.[m.key]; return Array.isArray(a) && a.length === 7 && a[6] > 0; }).map((m) => m.key);
+                const week = weekKeyFor();
+                const team = isHolidayTime() && TEAM.weeks.includes(week) && weekRows.some((r) => r.uid === uid && r.points > 0) ? { week } : null;
+                const { pantry, got, changed } = claimFood(myPantry, { today: dayKeyFor(), missions, bosses, holiday: isHolidayTime(), team });
+                if (!changed) return;
+                await savePantry(pantry);
+                myPantry = pantry;
+                renderFeed();
+                foodToast(got);
+            } catch (e) {
+                console.warn('Gagal menyimpan hadiah makanan:', e);
+            }
+        }
+
         // ---------- Misi hari ini ----------
         const CHECK_ON = '<svg class="ck" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#2f9a68"/><path d="M7.5 13.5l4 4 7-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
         const CHECK_OFF = '<svg class="ck" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11" fill="none" stroke="var(--line-strong)" stroke-width="2.5" stroke-dasharray="3 3"/></svg>';
-        async function loadMissions(uid, data, weekScores) {
+        async function loadMissions(uid, data, weekScores, weekRows = []) {
             try {
                 const today = dayKeyFor();
                 const [daily, res, best, practice] = await Promise.all([
@@ -600,6 +690,7 @@
                     ${items.map((x, i) => `<a class="q${x.done ? ' done' : ''}" href="${x.href}"><span class="ic" style="background:${MIS_ICON[i][0]}"><svg viewBox="0 0 24 24">${MIS_ICON[i][1]}</svg></span><span class="tx"><b>${x.title}</b><small>${x.sub}</small></span>${x.done ? CHECK_ON : x.go ? `<span class="go" style="background:${MIS_ICON[i][0]}">${x.go}</span>` : ''}</a>`).join('')}
                     <div class="mis-foot"><span>${n === items.length ? '<b>3 dari 3 selesai</b>' : `${n} dari 3 selesai`}</span><span>Misi baru besok</span></div>`;
                 $('missionCard').hidden = false;
+                claimPantry(uid, data, items.map((x) => x.done), weekRows);
 
                 // Lencana petualangan (sama dengan profil teman)
                 const got = ADVENTURE_MAPS.filter((m) => prog[m.key][m.stops] > 0);
@@ -803,6 +894,6 @@
         }
     </script>
     <!-- Dekorasi musiman (lampu header; salju/kembang api hanya di Beranda) -->
-    <script type="module" src="dekorasi.js?v=2026-12-05-5"></script>
+    <script type="module" src="dekorasi.js?v=2026-12-05-6"></script>
 </body>
 </html>

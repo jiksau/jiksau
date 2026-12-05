@@ -175,6 +175,46 @@ service cloud.firestore {
         && d.adventure[key] is list && d.adventure[key].size() == 7 && d.adventure[key][6] > 0;
     }
 
+    // Makanan hewan (users.pantry, makanan.js). Hanya tampilan & hadiah kecil,
+    // tidak memengaruhi poin/peringkat. Yang dijaga ketat hanya yang menyangkut koin:
+    //  - spent (koin untuk beli Biskuit) tidak boleh turun, naik paling banyak 10 sekali simpan
+    //  - reward (koin hadiah runtunan 7 hari) naik tepat 20, paling cepat 6 hari sekali,
+    //    dan rewardAt = waktu sekarang
+    //  - Bola hanya untuk peta yang bosnya sudah dikalahkan
+    function isCount(m, k, max) {
+      return !(k in m) || (m[k] is int && m[k] >= 0 && m[k] <= max);
+    }
+    function isDay(m, k) {
+      return !(k in m) || (m[k] is string && m[k].matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'));
+    }
+    function isValidPantry(d, o) {
+      let p = d.get('pantry', {});
+      let q = o.get('pantry', {});
+      let r0 = q.get('reward', 0);
+      return !('pantry' in d)
+        || (p is map
+            && p.keys().hasOnly(['b', 'f', 'k', 'o', 'day', 'm', 'bday', 'bought', 'spent', 'full', 'fed',
+                                 'played', 'streak', 'reward', 'rewardAt', 'boss', 'kw', 'start'])
+            && isCount(p, 'b', 20) && isCount(p, 'f', 20) && isCount(p, 'k', 20) && isCount(p, 'o', 20)
+            && isCount(p, 'm', 15) && isCount(p, 'bought', 3) && isCount(p, 'full', 5) && isCount(p, 'streak', 100000)
+            && isDay(p, 'day') && isDay(p, 'bday') && isDay(p, 'fed') && isDay(p, 'played') && isDay(p, 'kw')
+            && (!('start' in p) || p.start is bool)
+            && p.get('spent', 0) is int
+            && p.get('spent', 0) >= q.get('spent', 0)
+            && p.get('spent', 0) <= q.get('spent', 0) + 10
+            && p.get('reward', 0) is int
+            && (p.get('reward', 0) == r0
+                ? p.get('rewardAt', null) == q.get('rewardAt', null)
+                : (p.get('reward', 0) == r0 + 20
+                   && p.get('rewardAt', null) == request.time
+                   && (!('rewardAt' in q) || request.time >= q.rewardAt + duration.value(6, 'd'))))
+            && (!('boss' in p)
+                || (p.boss is list && p.boss.size() <= 3 && p.boss.hasOnly(['pantai', 'hutan', 'salju'])
+                    && (!p.boss.hasAny(['pantai']) || bossDone(d, 'pantai'))
+                    && (!p.boss.hasAny(['hutan']) || bossDone(d, 'hutan'))
+                    && (!p.boss.hasAny(['salju']) || bossDone(d, 'salju')))));
+    }
+
     // Kode kelas ada, aktif, dan jenjangnya sama dengan yang dipakai siswa.
     function isActiveCodeFor(code, level) {
       let path = /databases/$(database)/documents/classCodes/$(code);
@@ -206,13 +246,14 @@ service cloud.firestore {
       // menekan "Mengerti" di pengumuman (announceSeenAt, harus waktu
       // sekarang), hewan peliharaannya (pet: jenis + nama), barang toko, dan
       // progres Peta Petualangan (adventure) + tanggal terakhir lulus titik
-      // (advDay "YYYY-MM-DD", untuk Misi hari ini di Beranda).
+      // (advDay "YYYY-MM-DD", untuk Misi hari ini di Beranda), dan makanan
+      // hewan (pantry, lihat isValidPantry).
       // Nama, jenjang, peran (role), dan status aktif hanya bisa diubah admin.
       // Guru hanya boleh memperbarui waktu masuk terakhir (tanpa hewan/toko).
       allow update: if isAdmin()
         || (isOwner(uid)
             && request.resource.data.diff(resource.data).affectedKeys()
-                 .hasOnly(['lastLoginAt', 'announceSeenAt', 'pet', 'items', 'equipped', 'adventure', 'advDay', 'petChanges', 'petRenamedAt'])
+                 .hasOnly(['lastLoginAt', 'announceSeenAt', 'pet', 'items', 'equipped', 'adventure', 'advDay', 'petChanges', 'petRenamedAt', 'pantry'])
             && (resource.data.get('role', 'Student') != 'Guru'
                 || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lastLoginAt']))
             && (!('announceSeenAt' in request.resource.data.diff(resource.data).affectedKeys())
@@ -223,6 +264,7 @@ service cloud.firestore {
             && isValidNewItems(request.resource.data, resource.data)
             && isValidAdventure(request.resource.data)
             && isValidPetChange(request.resource.data, resource.data)
+            && isValidPantry(request.resource.data, resource.data)
             && (!('advDay' in request.resource.data)
                 || (request.resource.data.advDay is string
                     && request.resource.data.advDay.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))));
