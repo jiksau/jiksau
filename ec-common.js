@@ -459,9 +459,18 @@ const BADGE_ICON = {
     hutan: `<path d="M20 9l8 11h-4l6 8H10l6-8h-4z" fill="#3f8f5a" stroke="#2c6b42" stroke-width="1.4" stroke-linejoin="round"/><rect x="18.5" y="28" width="3" height="4" fill="#8a5a2b"/>`,
     salju: `<path d="M8 29l9-15 4 6 3-4 8 13z" fill="#fff" stroke="#6f8fb0" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 22l3-8 3 5" fill="#cfe0f2"/>`,
 };
+// Medali: emas berpita (sudah didapat) atau abu-abu bergembok (belum).
+// px = lebar; tinggi mengikuti (58:66).
 export function adventureBadgeSvg(key, px = 34, on = true) {
-    return `<svg width="${px}" height="${px}" viewBox="0 0 40 40" aria-hidden="true"${on ? '' : ' style="filter:grayscale(1);opacity:.35"'}>
-        <circle cx="20" cy="20" r="18" fill="#f6cf4a" stroke="#b7791f" stroke-width="2"/>${BADGE_ICON[key] || ''}</svg>`;
+    const h = Math.round(px * 66 / 58);
+    return `<svg width="${px}" height="${h}" viewBox="0 0 58 66" aria-hidden="true">
+        ${on ? '<path d="M18 40l-6 24 9-5 6 7 4-24z" fill="#d64545"/><path d="M40 40l6 24-9-5-6 7-4-24z" fill="#b83232"/>' : ''}
+        <circle cx="29" cy="27" r="24" fill="${on ? '#f2c33f' : '#e3e7e5'}" stroke="${on ? '#b7791f' : '#c3cbc7'}" stroke-width="2.5"/>
+        <circle cx="29" cy="27" r="18" fill="${on ? '#ffe08a' : '#eef1ef'}" stroke="${on ? '#d9a12b' : '#d3d9d6'}" stroke-width="1.5"/>
+        ${on ? '<path d="M15 16a17 17 0 0 1 12-7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>' : ''}
+        <g transform="translate(9 7)"${on ? '' : ' opacity=".45" style="filter:grayscale(1)"'}>${BADGE_ICON[key] || ''}</g>
+        ${on ? '' : '<g transform="translate(40 37)"><circle r="9" fill="#fff" stroke="#c3cbc7"/><rect x="-4" y="-1" width="8" height="6" rx="1.5" fill="#8a948f"/><path d="M-2.5-1v-2a2.5 2.5 0 0 1 5 0v2" stroke="#8a948f" stroke-width="1.6" fill="none"/></g>'}
+    </svg>`;
 }
 
 // ---------- Tantangan Bersama (Musim Liburan Tahap 2) ----------
