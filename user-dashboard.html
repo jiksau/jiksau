@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <title>Beranda - ExtraCourse</title>
-    <link rel="stylesheet" href="game-ui.css?v=2026-12-05">
+    <link rel="stylesheet" href="game-ui.css?v=2026-12-05-2">
     <style>
         body { visibility: hidden; } /* tampil setelah status login diketahui */
 
@@ -138,6 +138,51 @@
         .home-foot .links { display: flex; gap: 14px; margin-top: 6px; font-size: 12.5px; }
         .home-foot .links button { border: 0; background: none; padding: 0; color: var(--accent); font: inherit; font-weight: 700; cursor: pointer; }
         .home-card .pick { position: absolute; left: 50%; bottom: 112px; transform: translateX(-50%); }
+        /* ===== Banner event (Musim Liburan + Misi Kembang Api), 5 Des 2026 ===== */
+        .ev { position: relative; overflow: hidden; display: block; border-radius: 20px; padding: 14px 14px 12px 16px; color: #fff; text-decoration: none;
+            background: radial-gradient(circle at 85% 20%, rgba(255,214,102,.35), transparent 40%), linear-gradient(135deg, #1e2a5e 0%, #3a2b78 60%, #5b2f7d 100%); box-shadow: 0 8px 20px rgba(40,30,100,.3); }
+        .ev .sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+        .ev .top, .ev .row, .ev .foot { position: relative; }
+        .ev .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .ev .kick { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 3px 9px; border-radius: 99px; background: rgba(255,255,255,.16); }
+        .ev .cd { font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 99px; background: #ffd36a; color: #3a2b00; white-space: nowrap; }
+        .ev .row { display: flex; gap: 12px; align-items: center; margin-top: 10px; }
+        .ev .m { flex: 1; min-width: 0; }
+        .ev h3 { margin: 0; font-size: 19px; line-height: 1.25; }
+        .ev .lead { margin: 4px 0 0; font-size: 12.5px; line-height: 1.4; opacity: .9; }
+        .ev .pts { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; margin-top: 6px; opacity: .92; font-variant-numeric: tabular-nums; }
+        .ev .pts b { font-size: 14px; }
+        .ev .bar { height: 12px; border-radius: 99px; background: rgba(255,255,255,.18); margin-top: 5px; overflow: hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,.3); }
+        .ev .bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #ffd36a, #ff7ab6); box-shadow: 0 0 10px rgba(255,170,120,.8); }
+        .ev .bar.done i { background: linear-gradient(90deg, #7ee2a8, #ffd36a); }
+        .ev .prize { flex: none; width: 64px; display: grid; justify-items: center; gap: 3px; font-size: 10.5px; font-weight: 800; }
+        .ev .prize .c { width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,.95); display: grid; place-items: center; overflow: hidden; box-shadow: 0 0 0 3px rgba(255,211,106,.6); }
+        .ev .prize .c svg { width: 52px; height: 52px; }
+        .ev .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.15); font-size: 12px; }
+        .ev .foot b { color: #ffd36a; }
+        .ev .foot .go { font-weight: 800; white-space: nowrap; }
+        /* ===== Panel hewan (gaya game) ===== */
+        .home-card { height: 360px; background: linear-gradient(180deg, #bfe6ff 0%, #e3f4ff 55%, #9fd68a 55.2%, #7cc46a 100%); }
+        .home-card .scene { bottom: 0; }
+        .home-card .pet-stage { bottom: 104px; }
+        .home-card .pick { bottom: 128px; }
+        .hud { position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 10px 12px; border-radius: 18px; color: #fff;
+            background: linear-gradient(180deg, rgba(31,42,90,.92), rgba(22,30,66,.95)); box-shadow: 0 6px 16px rgba(10,20,50,.35); border: 1px solid rgba(255,255,255,.12); }
+        .hud .r1 { display: flex; align-items: center; gap: 10px; }
+        .hud .sh { flex: none; width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,.12); display: grid; place-items: center; }
+        .hud .nm { flex: 1; min-width: 0; }
+        .hud .nm > b { font-size: 16px; }
+        .hud .st { margin-left: 6px; font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 99px; background: #ffd36a; color: #3a2b00; vertical-align: 2px; text-transform: uppercase; }
+        .hud .st.up { background: #7ee2a8; color: #0f3d26; }
+        .hud .nm small { display: block; font-size: 11.5px; line-height: 1.35; opacity: .85; }
+        .hud .nm small b { color: #ffd36a; font-weight: 800; }
+        .hud .acts { flex: none; display: flex; gap: 6px; }
+        .hud .acts button { width: 34px; height: 34px; border: 0; padding: 0; border-radius: 10px; background: rgba(255,255,255,.14); display: grid; place-items: center; cursor: pointer; }
+        .hud .acts button[aria-expanded="true"] { background: rgba(255,211,106,.35); }
+        .hud .acts svg { width: 18px; height: 18px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+        .hud .xp { position: relative; height: 16px; margin-top: 9px; border-radius: 99px; background: rgba(255,255,255,.14); overflow: hidden; }
+        .hud .xp i { display: block; height: 100%; border-radius: 99px; box-shadow: 0 0 10px rgba(255,210,90,.7); }
+        .hud .xp span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 10.5px; font-weight: 900; letter-spacing: .03em; text-shadow: 0 1px 2px rgba(0,0,0,.6); font-variant-numeric: tabular-nums; }
         /* ===== Misi hari ini ===== */
         .mission-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 14px 14px 12px; }
         .mission-card h3 { margin: 0; font-size: 16px; }
@@ -160,6 +205,19 @@
         .mi.done b { color: var(--muted); text-decoration: line-through; }
         .mis-foot { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; color: var(--muted); margin-top: 10px; }
         .mis-foot b { color: var(--ok); }
+        .mission-card .hd { display: flex; align-items: center; gap: 12px; }
+        .mission-card .hd .ring { flex: none; }
+        .mission-card .hearts { margin-left: auto; display: flex; gap: 2px; flex: none; }
+        .mission-card .q { display: flex; align-items: center; gap: 12px; margin-top: 10px; padding: 10px; border-radius: 16px; border: 1.5px solid var(--line); background: var(--surface); text-decoration: none; color: var(--text); }
+        .mission-card .q .ic { flex: none; width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; }
+        .mission-card .q .ic svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+        .mission-card .q .tx { flex: 1; min-width: 0; }
+        .mission-card .q b { display: block; font-size: 14px; line-height: 1.3; }
+        .mission-card .q small { display: block; font-size: 12px; color: var(--muted); margin-top: 1px; }
+        .mission-card .q .go { flex: none; font-size: 12.5px; font-weight: 800; color: #fff; padding: 7px 13px; border-radius: 99px; box-shadow: 0 3px 0 rgba(0,0,0,.18); }
+        .mission-card .q.done { background: #eef8f2; border-color: #bfe3cc; }
+        .mission-card .q.done b { color: #2f7a52; }
+        .mission-card .q .ck { flex: none; width: 28px; height: 28px; }
         /* Akun (dilipat) */
         details.acct > summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); font-weight: 700; color: var(--text); }
         details.acct > summary::-webkit-details-marker { display: none; }
@@ -208,8 +266,7 @@
     </header>
 
     <main class="app">
-        <a id="eventStrip" class="event-strip" href="toko.html" hidden></a>
-        <div id="teamCard" class="team-card" hidden></div>
+        <a id="eventStrip" class="ev" href="toko.html" hidden></a>
         <div id="homeCard" class="home-card" hidden></div>
         <div id="ladderCard" class="card ladder-card" hidden></div>
         <div id="missionCard" class="mission-card" hidden></div>
@@ -247,21 +304,21 @@
         <a href="leaderboard.html"><svg class="ico" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg>Peringkat</a>
     </div></nav>
 
-    <script type="module" src="notifications.js?v=2026-12-05"></script>
-    <script type="module" src="announcements.js?v=2026-12-05"></script>
-    <script type="module" src="recap.js?v=2026-12-05"></script>
+    <script type="module" src="notifications.js?v=2026-12-05-2"></script>
+    <script type="module" src="announcements.js?v=2026-12-05-2"></script>
+    <script type="module" src="recap.js?v=2026-12-05-2"></script>
 
     <script type="module">
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
         import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
         import { getFirestore, setDoc, doc, getDoc, getDocs, collection, query, where, onSnapshot, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
-        import "./game-scores.js?v=2026-12-05"; // window.loadQuestionPacks & loadWeekPackPoints
-        import { firebaseConfig, ADMIN_EMAIL, levelLabel, usernameFromEmail, escapeHtml, weekKeyFor, weeklyPoints, packMaxPoints, scorePoints, dayKeyFor, HOLIDAY, isHolidayTime, TEAM, teamProgress, ADVENTURE_MAPS, adventureProgress, adventureBadges, adventureBadgeSvg } from "./ec-common.js?v=2026-12-05";
-        import { openProfile } from "./profil.js?v=2026-12-05";
-        import { dailyWords, DAILY_MIN_POOL } from "./daily.js?v=2026-12-05";
-        import { loadHistory, loadTeamWeeks } from "./weekly-results.js?v=2026-12-05";
-        import { TIERS, tierFor, xpByUser, tierBadge, coinsEarned, duelCoins, COIN_ICON } from "./tiers.js?v=2026-12-05";
-        import { PET_SPECIES, PET_NAME_MAX, STAGES, stageForTier, nextStageTier, petSvg, speciesOf, itemById, itemSvg, publicPet, spentCoins, PET_CHANGE_PRICE, PET_RENAME_DAYS } from "./pets.js?v=2026-12-05";
+        import "./game-scores.js?v=2026-12-05-2"; // window.loadQuestionPacks & loadWeekPackPoints
+        import { firebaseConfig, ADMIN_EMAIL, levelLabel, usernameFromEmail, escapeHtml, weekKeyFor, weeklyPoints, packMaxPoints, scorePoints, dayKeyFor, HOLIDAY, isHolidayTime, TEAM, teamProgress, ADVENTURE_MAPS, adventureProgress, adventureBadges, adventureBadgeSvg } from "./ec-common.js?v=2026-12-05-2";
+        import { openProfile } from "./profil.js?v=2026-12-05-2";
+        import { dailyWords, DAILY_MIN_POOL } from "./daily.js?v=2026-12-05-2";
+        import { loadHistory, loadTeamWeeks } from "./weekly-results.js?v=2026-12-05-2";
+        import { TIERS, tierFor, xpByUser, tierBadge, coinsEarned, duelCoins, COIN_ICON } from "./tiers.js?v=2026-12-05-2";
+        import { PET_SPECIES, PET_NAME_MAX, STAGES, stageForTier, nextStageTier, petSvg, speciesOf, itemById, itemSvg, publicPet, spentCoins, PET_CHANGE_PRICE, PET_RENAME_DAYS } from "./pets.js?v=2026-12-05-2";
         // Salin hewan ke pets/{uid} (dibaca papan peringkat) jika belum sama
         async function syncPublicPet() {
             const pub = publicPet(myPet, myEquipped, myBadges);
@@ -402,6 +459,19 @@
         }
 
         // Latar barang Toko sebagai pemandangan penuh (tanpa potongan lingkaran), menempel ke bawah
+        // Ikon tombol panel hewan & latar taman bawaan (jika belum punya latar Toko)
+        const HUD_ICON = {
+            user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>',
+            stairs: '<svg viewBox="0 0 24 24"><path d="M4 20h4v-4h4v-4h4V8h4"/></svg>',
+            pen: '<svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>',
+        };
+        const GARDEN_SVG = `<svg viewBox="0 0 400 360" preserveAspectRatio="xMidYMax slice">
+            <circle cx="300" cy="110" r="18" fill="#ffe27a"/>
+            <g fill="#fff" opacity=".9"><ellipse cx="80" cy="60" rx="34" ry="12"/><ellipse cx="105" cy="52" rx="22" ry="12"/><ellipse cx="240" cy="40" rx="28" ry="9"/></g>
+            <path d="M0 205 Q90 160 190 200 T400 190 V360 H0z" fill="#8fd07a"/><path d="M0 235 Q120 205 240 232 T400 228 V360 H0z" fill="#74bd62"/>
+            <g stroke="#c89a6a" stroke-width="5" stroke-linecap="round"><line x1="20" y1="196" x2="20" y2="232"/><line x1="52" y1="196" x2="52" y2="232"/><line x1="84" y1="196" x2="84" y2="232"/><line x1="316" y1="196" x2="316" y2="232"/><line x1="348" y1="196" x2="348" y2="232"/><line x1="380" y1="196" x2="380" y2="232"/><line x1="14" y1="208" x2="90" y2="208"/><line x1="310" y1="208" x2="386" y2="208"/></g>
+            <g><circle cx="40" cy="250" r="5" fill="#ff8fb1"/><circle cx="70" cy="262" r="5" fill="#ffd36a"/><circle cx="330" cy="255" r="5" fill="#a98bff"/><circle cx="360" cy="247" r="5" fill="#ff8fb1"/><g fill="#fff"><circle cx="40" cy="250" r="2"/><circle cx="70" cy="262" r="2"/><circle cx="330" cy="255" r="2"/><circle cx="360" cy="247" r="2"/></g></g>
+        </svg>`;
         const sceneSvg = (id) => itemSvg(id, 400)
             .replace(/clip-path="url\(#[^)]*\)"/g, '')
             .replace('<svg ', '<svg preserveAspectRatio="xMidYMax slice" ');
@@ -432,18 +502,18 @@
                 delete wear.bg;
                 const box = $('homeCard');
                 box.innerHTML = `
-                    ${bg ? `<div class="scene" aria-hidden="true">${sceneSvg(bg)}</div>` : ''}
+                    <div class="scene" aria-hidden="true">${bg ? sceneSvg(bg) : GARDEN_SVG}</div>
                     <div class="bubble" id="bubble" aria-live="polite">${bubbleHtml(true)}</div>
                     <div class="home-chips">
                         ${myPet ? `<a class="hc shop" href="toko.html" aria-label="Toko, ${coins} koin">${COIN_ICON}<span>${coins.toLocaleString('id-ID')}</span><b>Toko</b></a>` : ''}
-                        <span class="hc">${tierBadge(t, 20)}<span>${escapeHtml(t.label)}</span>${up ? '<span class="up">Naik!</span>' : ''}</span>
                     </div>
                     <button type="button" class="pet-stage" id="petBtn" aria-label="${myPet ? 'Sapa ' + escapeHtml(myPet.name) : 'Pilih hewan'}">${petSvg(myPet?.species || 'kucing', myPet ? stage : 0, 170, 'pet-svg', wear)}</button>
                     ${myPet ? '' : '<button type="button" class="btn pick" id="petPick">Pilih hewan</button>'}
-                    <div class="home-foot">
-                        <div class="r1"><span class="nm">${myPet ? escapeHtml(myPet.name) : 'Telur misterius'}<small>${myPet ? STAGES[stage] : ''}</small></span><span class="nx">${nextText}</span></div>
-                        <div class="xpbar"><i style="width:${Math.max(2, Math.round(t.progress * 100))}%;background:linear-gradient(90deg, ${t.color}, ${t.next ? t.next.color : t.light})"></i></div>
-                        <div class="links"><button type="button" id="ladderBtn" aria-expanded="false">${xp.toLocaleString('id-ID')} XP · Semua tier</button><button type="button" id="myProfile">Profil saya</button>${myPet ? '<button type="button" id="petEdit">Ubah hewan</button>' : ''}</div>
+                    <div class="hud">
+                        <div class="r1"><span class="sh">${tierBadge(t, 30)}</span>
+                            <span class="nm"><b>${myPet ? escapeHtml(myPet.name) : 'Telur misterius'}</b>${myPet ? `<span class="st">${STAGES[stage]}</span>` : ''}${up ? '<span class="st up">Naik!</span>' : ''}<small>${escapeHtml(t.label)} · ${nextText}</small></span>
+                            <span class="acts"><button type="button" id="myProfile" aria-label="Profil saya" title="Profil saya">${HUD_ICON.user}</button><button type="button" id="ladderBtn" aria-expanded="false" aria-label="Semua tier" title="Semua tier">${HUD_ICON.stairs}</button>${myPet ? `<button type="button" id="petEdit" aria-label="Ubah hewan" title="Ubah hewan">${HUD_ICON.pen}</button>` : ''}</span></div>
+                        <div class="xp"><i style="width:${Math.max(3, Math.round(t.progress * 100))}%;background:linear-gradient(90deg, ${t.color}, ${t.next ? t.next.light : t.light})"></i><span>${xp.toLocaleString('id-ID')}${t.next ? ' / ' + t.next.xp.toLocaleString('id-ID') : ''} XP</span></div>
                     </div>`;
                 const ladder = $('ladderCard');
                 ladder.innerHTML = `<div class="ladder">
@@ -518,9 +588,16 @@
                 ];
                 const n = items.filter((x) => x.done).length;
                 const name = myPet ? escapeHtml(myPet.name) : 'Hewanmu';
-                $('missionCard').innerHTML = `<h3>Misi hari ini</h3>
-                    <div class="sub">${n === items.length ? `Semua selesai! ${name} senang sekali.` : `Selesaikan semua, ${name} senang!`}</div>
-                    <div class="mis">${items.map((x) => `<a class="mi${x.done ? ' done' : ''}" href="${x.href}">${x.done ? CHECK_ON : CHECK_OFF}<span class="tx"><b>${x.title}</b><small>${x.sub}</small></span>${!x.done && x.go ? `<span class="go">${x.go}</span>` : ''}</a>`).join('')}</div>
+                const RC = 2 * Math.PI * 18;
+                const ring = `<svg class="ring" width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="18" fill="none" stroke="var(--soft)" stroke-width="5"/>${n ? `<circle cx="23" cy="23" r="18" fill="none" stroke="#2f9a68" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(RC * n / 3).toFixed(1)} ${RC.toFixed(1)}" transform="rotate(-90 23 23)"/>` : ''}<text x="23" y="27.5" text-anchor="middle" font-size="13" font-weight="800" fill="currentColor">${n}/3</text></svg>`;
+                const heart = (on) => `<svg width="20" height="18" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15 1 11 1 6.5A5.5 5.5 0 0 1 12 4a5.5 5.5 0 0 1 11 2.5C23 11 19 15 12 21z" fill="${on ? '#ef5a7a' : 'none'}" stroke="${on ? '#d6405f' : 'var(--line-strong)'}" stroke-width="2"/></svg>`;
+                const MIS_ICON = [
+                    ['#f39a3d', '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
+                    ['#3fa66b', '<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>'],
+                    ['#4a7fe0', '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>'],
+                ];
+                $('missionCard').innerHTML = `<div class="hd">${ring}<div><h3>Misi hari ini</h3><div class="sub">${n === items.length ? `Semua selesai! ${name} senang sekali.` : `${name} senang kalau semua selesai`}</div></div><span class="hearts" aria-label="${n} dari 3 selesai">${[0, 1, 2].map((i) => heart(i < n)).join('')}</span></div>
+                    ${items.map((x, i) => `<a class="q${x.done ? ' done' : ''}" href="${x.href}"><span class="ic" style="background:${MIS_ICON[i][0]}"><svg viewBox="0 0 24 24">${MIS_ICON[i][1]}</svg></span><span class="tx"><b>${x.title}</b><small>${x.sub}</small></span>${x.done ? CHECK_ON : x.go ? `<span class="go" style="background:${MIS_ICON[i][0]}">${x.go}</span>` : ''}</a>`).join('')}
                     <div class="mis-foot"><span>${n === items.length ? '<b>3 dari 3 selesai</b>' : `${n} dari 3 selesai`}</span><span>Misi baru besok</span></div>`;
                 $('missionCard').hidden = false;
 
@@ -538,8 +615,9 @@
             }
         }
 
-        // Tantangan Bersama: poin semua siswa selama Musim Liburan (TEAM di ec-common.js).
-        // Tampil hanya jika target sudah ditetapkan dan minggu pertama sudah mulai.
+        // Banner event Musim Liburan + Tantangan Bersama (TEAM di ec-common.js) dalam satu kartu.
+        // Bilah poin bersama tampil hanya jika target sudah ditetapkan dan minggu pertama sudah mulai.
+        let teamHtml = '';
         async function renderTeam(uid, currentRows) {
             if (!(TEAM.target > 0) || !isHolidayTime() || weekKeyFor() < TEAM.weeks[0]) return;
             try {
@@ -548,27 +626,35 @@
                 const done = total >= TEAM.target;
                 const fmt = (n) => n.toLocaleString('id-ID');
                 const mine = uids.includes(uid);
-                $('teamCard').innerHTML = `<small class="kicker">${TEAM.title} · sampai 3 Jan</small>
-                    <b>${fmt(total)} / ${fmt(TEAM.target)} poin</b>
-                    <div class="bar${done ? ' done' : ''}"><span style="width:${pct}%"></span></div>
-                    <small class="hint">${done
-                        ? `Target tercapai. Semua penyumbang mendapat ${TEAM.prizeName} setelah 3 Jan.${mine ? ' Kamu termasuk.' : ' Dapatkan 1 poin untuk ikut.'}`
-                        : `Poin semua siswa dijumlahkan. Jika target tercapai, semua penyumbang mendapat ${TEAM.prizeName}.${mine ? ' Kamu sudah ikut menyumbang.' : ''}`}</small>`;
-                $('teamCard').hidden = false;
+                teamHtml = `<div class="pts"><span>${done ? 'Target tercapai!' : mine ? 'Kamu sudah ikut menyumbang' : 'Poin semua siswa'}</span><span><b>${fmt(total)}</b> / ${fmt(TEAM.target)}</span></div>
+                    <div class="bar${done ? ' done' : ''}"><i style="width:${Math.max(2, pct)}%"></i></div>`;
+                renderEvent();
             } catch (e) {
                 console.warn('Gagal memuat Tantangan Bersama:', e);
             }
         }
 
-        // Tanda event Musim Liburan di atas Beranda (HOLIDAY di ec-common.js)
+        const EV_SKY = (() => {
+            const star = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".8"/>`;
+            const burst = (x, y, c) => `<g transform="translate(${x} ${y})" stroke="${c}" stroke-width="2" stroke-linecap="round" opacity=".85">${[0, 45, 90, 135, 180, 225, 270, 315].map((a) => {
+                const r = a * Math.PI / 180, cx = Math.cos(r), cy = Math.sin(r);
+                return `<line x1="${(cx * 4).toFixed(1)}" y1="${(cy * 4).toFixed(1)}" x2="${(cx * 14).toFixed(1)}" y2="${(cy * 14).toFixed(1)}"/>`;
+            }).join('')}</g>`;
+            return `<svg class="sky" viewBox="0 0 400 170" preserveAspectRatio="none" aria-hidden="true">${star(40, 20, 1.5)}${star(120, 12, 1)}${star(200, 28, 1.4)}${star(260, 10, 1)}${star(330, 40, 1.2)}${star(380, 18, 1.5)}${star(170, 140, 1)}${burst(200, 22, '#ffd36a')}${burst(250, 40, '#7fd6ff')}</svg>`;
+        })();
         function renderEvent() {
             if (!isHolidayTime()) return;
             const started = weekKeyFor() >= '2026-12-07';
-            $('eventStrip').innerHTML = `<div><b>${HOLIDAY.title}</b>
-                    <small>${started
-                        ? 'Juara 1–3 Musim Liburan mendapat Topi Santa emas. Barang edisi liburan ada di Toko sampai 3 Jan.'
-                        : 'Barang edisi liburan sudah ada di Toko. Poin Musim Liburan mulai Senin 7 Des.'}</small></div>
-                <span class="go">${CHEV}</span>`;
+            const days = Math.floor((HOLIDAY.end - Date.now()) / 86400000); // 0 = 3 Jan (hari terakhir)
+            const team = TEAM.target > 0 && teamHtml;
+            const prizeId = team ? TEAM.prize : HOLIDAY.prize;
+            $('eventStrip').innerHTML = `${EV_SKY}
+                <div class="top"><span class="kick">Musim Liburan</span><span class="cd">${days > 0 ? `${days} hari lagi` : 'Hari terakhir'}</span></div>
+                <div class="row"><div class="m">
+                    <h3>${team ? escapeHtml(TEAM.title) : 'Musim Liburan Akhir Tahun'}</h3>
+                    ${team ? teamHtml : `<p class="lead">${started ? 'Kumpulkan poin minggu ini untuk berebut juara Musim Liburan.' : 'Poin Musim Liburan mulai Senin 7 Des.'}</p>`}
+                </div><div class="prize"><div class="c">${itemSvg(prizeId, 52)}</div>${team ? 'Hadiah' : 'Juara 1–3'}</div></div>
+                <div class="foot"><span>${team ? 'Juara 1–3: <b>Topi Santa emas</b>' : 'Barang edisi liburan sampai <b>3 Jan</b>'}</span><span class="go">Toko liburan ›</span></div>`;
             $('eventStrip').hidden = false;
         }
 
@@ -717,6 +803,6 @@
         }
     </script>
     <!-- Dekorasi musiman (lampu header; salju/kembang api hanya di Beranda) -->
-    <script type="module" src="dekorasi.js?v=2026-12-05"></script>
+    <script type="module" src="dekorasi.js?v=2026-12-05-2"></script>
 </body>
 </html>
