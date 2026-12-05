@@ -181,6 +181,7 @@ service cloud.firestore {
     //  - reward (koin hadiah runtunan 7 hari) naik tepat 20, paling cepat 6 hari sekali,
     //    dan rewardAt = waktu sekarang
     //  - Bola hanya untuk peta yang bosnya sudah dikalahkan
+    //  - Petunjuk (petunjuk.js): h, hs, hg, hday, hb; beli memakai spent yang sama
     function isCount(m, k, max) {
       return !(k in m) || (m[k] is int && m[k] >= 0 && m[k] <= max);
     }
@@ -194,7 +195,10 @@ service cloud.firestore {
       return !('pantry' in d)
         || (p is map
             && p.keys().hasOnly(['b', 'f', 'k', 'o', 'day', 'm', 'bday', 'bought', 'spent', 'full', 'fed',
-                                 'played', 'streak', 'reward', 'rewardAt', 'boss', 'kw', 'start'])
+                                 'played', 'streak', 'reward', 'rewardAt', 'boss', 'kw', 'start',
+                                 'h', 'hs', 'hg', 'hday', 'hb'])
+            && isCount(p, 'h', 10) && isCount(p, 'hg', 100) && isCount(p, 'hb', 3) && isDay(p, 'hday')
+            && (!('hs' in p) || p.hs is bool)
             && isCount(p, 'b', 20) && isCount(p, 'f', 20) && isCount(p, 'k', 20) && isCount(p, 'o', 20)
             && isCount(p, 'm', 15) && isCount(p, 'bought', 3) && isCount(p, 'full', 5) && isCount(p, 'streak', 100000)
             && isDay(p, 'day') && isDay(p, 'bday') && isDay(p, 'fed') && isDay(p, 'played') && isDay(p, 'kw')

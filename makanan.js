@@ -15,7 +15,7 @@
 //   start       = hadiah pembuka (3 Biskuit) sudah diambil
 // Tidak memengaruhi poin/peringkat. Kenyang turun 1 per hari.
 // =====================================================================
-import { escapeHtml } from "./ec-common.js?v=2026-12-05-6";
+import { escapeHtml } from "./ec-common.js?v=2026-12-05-7";
 
 export const FOOD_MAX = 20;
 export const FULL_MAX = 5;

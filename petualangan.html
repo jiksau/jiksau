@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <title>Petualangan - ExtraCourse</title>
-    <link rel="stylesheet" href="game-ui.css?v=2026-12-05-6">
+    <link rel="stylesheet" href="game-ui.css?v=2026-12-05-7">
     <style>
         /* ===== Peta ===== */
         .adv-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -41,6 +41,14 @@
         .adv-note { color: var(--muted); font-size: 13.5px; margin: 10px 2px 0; line-height: 1.45; }
 
         /* ===== Bermain ===== */
+        .head-r { display: inline-flex; align-items: center; gap: 8px; }
+        .hint-btn { display: inline-flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px 0 6px; border-radius: 99px; border: 1.5px solid #e0b64a; background: #fff3cc; color: #6b4a00; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+        .hint-btn svg { width: 20px; height: 20px; }
+        .hint-btn:disabled { opacity: .45; cursor: default; }
+        .hint-text { margin: -2px 0 10px; text-align: center; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 20px; font-weight: 800; letter-spacing: .04em; color: #8a5a00; }
+        .choice.gone { display: none; }
+        .hint-toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); z-index: 90; display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 99px; background: #1f2a44; color: #fff; font-size: 13px; font-weight: 800; box-shadow: 0 8px 20px rgba(0,0,0,.25); pointer-events: none; }
+        .hint-toast svg { width: 22px; height: 22px; }
         .lives { display: inline-flex; gap: 3px; align-items: center; }
         .lives svg.off { opacity: .22; }
         .stop-intro h2 { margin: 0 0 4px; }
@@ -87,11 +95,12 @@
             <div class="play-head">
                 <span class="badge" id="progressBadge">1 / 8</span>
                 <span class="lives" id="lives" hidden></span>
-                <span class="badge" id="scoreBadge">0 benar</span>
+                <span class="head-r"><button type="button" class="hint-btn" id="hintBtn" hidden></button><span class="badge" id="scoreBadge">0 benar</span></span>
             </div>
             <div class="progress"><span id="bar"></span></div>
             <p class="prompt-label" id="promptLabel"></p>
             <p class="prompt-word" id="promptWord"></p>
+            <p class="hint-text" id="hintText" hidden></p>
             <div class="choice-grid" id="choices"></div>
             <form class="answer-row" id="answerForm" autocomplete="off" hidden>
                 <input class="input" id="answer" placeholder="Tulis dalam bahasa Inggris" autocapitalize="none" spellcheck="false">
@@ -121,16 +130,17 @@
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
         import { getFirestore, doc, getDoc, updateDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
-        import "./game-scores.js?v=2026-12-05-6";
-        import { isAnswerCorrect, normalizeAnswer, shuffled } from "./word-source.js?v=2026-12-05-6";
-        import { choicesFor } from "./daily.js?v=2026-12-05-6";
+        import "./game-scores.js?v=2026-12-05-7";
+        import { isAnswerCorrect, normalizeAnswer, shuffled } from "./word-source.js?v=2026-12-05-7";
+        import { choicesFor } from "./daily.js?v=2026-12-05-7";
         import {
             firebaseConfig, ADMIN_EMAIL, escapeHtml, ADVENTURE_MAPS, ADVENTURE_STOP_SIZE, ADVENTURE_BOSS_SIZE,
             ADVENTURE_BOSS_LIVES, stopStars, bossStars, adventureProgress, dayKeyFor, adventureBadges, adventureBadgeSvg
-        } from "./ec-common.js?v=2026-12-05-6";
-        import { loadHistory } from "./weekly-results.js?v=2026-12-05-6";
-        import { tierFor, xpByUser } from "./tiers.js?v=2026-12-05-6";
-        import { petSvg, stageForTier, itemById, itemSvg } from "./pets.js?v=2026-12-05-6";
+        } from "./ec-common.js?v=2026-12-05-7";
+        import { HINT_SVG, HINT_PER_STOP, HINT_PER_BOSS, HINT_STAR_CAP, hintCount, claimHints, letterHint, wrongToHide } from "./petunjuk.js?v=2026-12-05-7";
+        import { loadHistory } from "./weekly-results.js?v=2026-12-05-7";
+        import { tierFor, xpByUser } from "./tiers.js?v=2026-12-05-7";
+        import { petSvg, stageForTier, itemById, itemSvg } from "./pets.js?v=2026-12-05-7";
 
         const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -149,6 +159,7 @@
             uid: null, teacher: false, pet: null, stage: 0, wear: {}, items: [], advDay: null,
             progress: {}, mi: 0, pools: {}, packs: [],
             stop: 0, quiz: [], answers: [], lives: 0, index: 0, waiting: false, answeredAt: 0,
+            pantry: null, hintsUsed: 0,
         };
         const MAP = () => ADVENTURE_MAPS[st.mi];
         const BOSS = () => MAP().stops; // indeks bos di daftar bintang
@@ -357,7 +368,8 @@
             $("introRules").innerHTML = (boss
                 ? [`${size} soal campuran: pilihan ganda dan menulis kata.`, `Kamu punya ${ADVENTURE_BOSS_LIVES} nyawa. Salah jawab, nyawa berkurang satu.`, 'Bintang = sisa nyawa saat menang.', ...(prize ? [`Menang = ${escapeHtml(prize.name)} untuk hewanmu.`] : [])]
                 : [`${size} soal${written ? `: ${size - written} pilihan ganda, ${written} menulis kata` : ' pilihan ganda'}.`, `Lulus jika benar minimal ${Math.ceil(size / 2)}. Semua benar = 3 bintang.`]
-            ).map((t) => `<li>${t}</li>`).join('') + (stars()[i] ? `<li>Bintangmu sekarang: ${stars()[i]}. Ulangi untuk menambah.</li>` : '');
+            ).concat(st.teacher ? [] : [`Petunjuk: maks. ${boss ? HINT_PER_BOSS : HINT_PER_STOP} (kamu punya ${hintCount(st.pantry)}). Memakai Petunjuk = bintang maks. ${HINT_STAR_CAP}.`])
+             .map((t) => `<li>${t}</li>`).join('') + (stars()[i] ? `<li>Bintangmu sekarang: ${stars()[i]}. Ulangi untuk menambah.</li>` : '');
             show("intro");
         }
 
@@ -367,6 +379,7 @@
             st.answers = [];
             st.lives = boss ? ADVENTURE_BOSS_LIVES : 0;
             st.index = 0;
+            st.hintsUsed = 0;
             $("lives").hidden = !boss;
             show("play");
             renderQuestion();
@@ -383,6 +396,8 @@
             $("feedback").textContent = "";
             $("feedback").className = "feedback";
             $("nextBtn").hidden = true;
+            $("hintText").hidden = true;
+            renderHint();
             if (st.stop === BOSS()) renderLives();
             if (!w.written) {
                 $("promptLabel").textContent = "Arti dari";
@@ -404,8 +419,56 @@
             }
         }
 
+        // ---------- Petunjuk (petunjuk.js) ----------
+        const hintLimit = () => (st.stop === BOSS() ? HINT_PER_BOSS : HINT_PER_STOP);
+        function renderHint() {
+            const b = $("hintBtn"), w = st.quiz[st.index];
+            b.hidden = st.teacher;
+            if (st.teacher) return;
+            const n = hintCount(st.pantry);
+            b.innerHTML = `${HINT_SVG}<span>${n}</span>`;
+            b.disabled = st.waiting || !w || w.hinted || n <= 0 || st.hintsUsed >= hintLimit();
+            b.title = n <= 0 ? "Petunjuk habis. Beli di Toko." : st.hintsUsed >= hintLimit() ? "Batas Petunjuk di titik ini sudah terpakai" : "Pakai Petunjuk";
+            b.setAttribute("aria-label", `Petunjuk, punya ${n}`);
+        }
+        function useHint() {
+            const w = st.quiz[st.index], n = hintCount(st.pantry);
+            if (st.teacher || st.waiting || !w || w.hinted || n <= 0 || st.hintsUsed >= hintLimit()) return;
+            w.hinted = true;
+            st.hintsUsed++;
+            st.pantry = { ...(st.pantry || {}), h: n - 1 };
+            updateDoc(doc(db, "users", st.uid), { "pantry.h": n - 1 }).catch((e) => console.warn("Gagal menyimpan Petunjuk:", e));
+            if (w.written) {
+                $("hintText").textContent = letterHint(w.q);
+                $("hintText").hidden = false;
+                $("answer").focus();
+            } else {
+                w.gone = wrongToHide(w.options, w.a);
+                document.querySelectorAll("#choices .choice").forEach((b, j) => { if (w.gone.includes(j)) { b.classList.add("gone"); b.disabled = true; } });
+            }
+            renderHint();
+        }
+        function hintToast(text) {
+            const t = document.createElement("div");
+            t.className = "hint-toast";
+            t.innerHTML = `${HINT_SVG}<span>${text}</span>`;
+            document.body.appendChild(t);
+            setTimeout(() => t.remove(), 3200);
+        }
+        async function claimHintPrize(adventure) {
+            if (st.teacher) return 0;
+            const c = claimHints(st.pantry, adventure);
+            if (!c.got) return 0;
+            try {
+                await updateDoc(doc(db, "users", st.uid), c.updates);
+                st.pantry = { ...(st.pantry || {}), ...Object.fromEntries(Object.entries(c.updates).map(([k, v]) => [k.slice(7), v])) };
+                return c.got;
+            } catch (e) { console.warn("Gagal menyimpan hadiah Petunjuk:", e); return 0; }
+        }
+
         function record(ok, given) {
             st.waiting = true;
+            renderHint();
             st.answeredAt = Date.now();
             st.answers.push({ ok, given });
             const w = st.quiz[st.index];
@@ -422,7 +485,7 @@
 
         function pickChoice(i) {
             const w = st.quiz[st.index];
-            if (st.waiting || w.written) return;
+            if (st.waiting || w.written || w.gone?.includes(i)) return;
             const answer = w.options.indexOf(w.a);
             document.querySelectorAll("#choices .choice").forEach((b, j) => {
                 b.disabled = true;
@@ -457,7 +520,8 @@
         async function finish() {
             const m = MAP(), boss = st.stop === BOSS();
             const correct = st.answers.filter((a) => a.ok).length;
-            const got = boss ? (st.lives > 0 ? bossStars(st.lives) : 0) : stopStars(correct, st.quiz.length);
+            const raw = boss ? (st.lives > 0 ? bossStars(st.lives) : 0) : stopStars(correct, st.quiz.length);
+            const got = st.hintsUsed ? Math.min(raw, HINT_STAR_CAP) : raw; // memakai Petunjuk: bintang maks. 2
             const before = stars()[st.stop];
             const next = ADVENTURE_MAPS[st.mi + 1];
             walkFrom = current();
@@ -472,6 +536,7 @@
             $("donePrize").hidden = !newPrize;
             if (newPrize) $("donePrize").innerHTML = `${itemSvg(prize.id, 52)}<div><b>Hadiah baru: ${escapeHtml(prize.name)}</b><small>Pakai di <a href="toko.html">Toko</a>, tidak dijual.</small></div>`;
             $("retryBtn").textContent = got ? "Ulangi" : "Coba lagi";
+            if (st.hintsUsed && raw > got) $("doneSub").innerHTML += ` Tanpa Petunjuk kamu dapat ${raw} bintang, coba lagi tanpa bantuan!`;
             $("doneSave").textContent = "";
             show("done");
             // Misi hari ini (Beranda): catat tanggal lulus titik/bos, sekali per hari
@@ -484,6 +549,8 @@
                 $("doneSave").textContent = st.teacher ? "Mode coba guru: progres tidak disimpan." : "Menyimpan progres...";
                 const ok = await saveProgress(m);
                 if (!st.teacher) $("doneSave").textContent = ok ? "Progres tersimpan." : "Progres tersimpan di HP ini dan akan dikirim lagi saat online.";
+                const hg = await claimHintPrize(st.progress);
+                if (hg) hintToast(`Dapat ${hg} Petunjuk karena 3 bintang!`);
             } else if (markDay) {
                 updateDoc(doc(db, "users", st.uid), { advDay: today }).catch((e) => console.warn("Gagal mencatat hari petualangan:", e));
             }
@@ -531,6 +598,7 @@
                 st.wear = d.equipped || {};
                 st.items = Array.isArray(d.items) ? [...d.items] : [];
                 st.advDay = d.advDay || null;
+                st.pantry = d.pantry || null;
                 st.packs = res.packs;
                 if (wordPool(ADVENTURE_MAPS[0]).length < 4) return message("Petualangan belum tersedia: belum ada cukup paket kosakata untuk jenjangmu.");
                 // Progres tiap peta: Firestore + cadangan HP (ambil bintang tertinggi);
@@ -545,6 +613,8 @@
                     if (!st.teacher && (ahead || unclaimed)) toSave.push(m);
                 });
                 for (const m of toSave) await saveProgress(m);
+                const hg = await claimHintPrize(st.progress);
+                if (hg) hintToast(`Dapat ${hg} Petunjuk! Pakai saat soal terasa sulit.`);
                 // Buka peta terjauh yang sudah terbuka
                 st.mi = ADVENTURE_MAPS.reduce((last, m, i) => (mapOpen(i) ? i : last), 0);
                 renderMap();
@@ -584,6 +654,7 @@
         });
         $("answerForm").addEventListener("submit", (e) => { e.preventDefault(); checkWritten(); });
         $("nextBtn").addEventListener("click", next);
+        $("hintBtn").addEventListener("click", useHint);
         document.addEventListener("keydown", (e) => {
             if ($("play").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
             if (st.waiting && e.key === "Enter" && document.activeElement !== $("nextBtn")) { e.preventDefault(); next(); return; }
@@ -592,6 +663,6 @@
         });
     </script>
     <!-- Dekorasi musiman (lampu header) -->
-    <script type="module" src="dekorasi.js?v=2026-12-05-6"></script>
+    <script type="module" src="dekorasi.js?v=2026-12-05-7"></script>
 </body>
 </html>

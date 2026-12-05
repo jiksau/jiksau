@@ -236,6 +236,10 @@ Koleksi baru `duels/{id}`: `from, fromName, fromLevel, to, toName, toLevel, pack
 
 `users.pantry` dijaga `isValidPantry`: jumlah makanan 0–20, `spent` (koin beli Biskuit) tidak boleh turun dan naik paling banyak 10 sekali simpan, `reward` (koin runtunan) naik tepat 20 paling cepat 6 hari sekali dengan `rewardAt` = waktu server, Bola hanya untuk peta yang bosnya sudah dikalahkan. Jumlah makanan sendiri tidak dijaga ketat (hanya tampilan; dampaknya kecil). Uji: buka Beranda dengan hewan yang sudah menetas, pastikan dapat 3 Biskuit pembuka, beri makan, beli 1 Biskuit (koin berkurang 10, juga di Toko).
 
+## Uji Petunjuk (setelah memasang aturan terbaru, 5 Des 2026)
+
+`isValidPantry` kini juga menerima h (0–10), hs, hg, hday, hb (0–3). Beli Petunjuk menaikkan `spent` 10, sama seperti Biskuit. Jumlah Petunjuk tidak dijaga ketat (hanya bantuan di Petualangan, tanpa poin peringkat). Uji: buka Toko (dapat 2 Petunjuk pembuka + 1 per titik 3 bintang), beli 1 (koin -10), pakai di Petualangan (jumlah berkurang, bintang maks. 2).
+
 ## Papan peringkat
 
 - Poin = jumlah jawaban benar dari **paket soal guru** dalam satu minggu (Senin 00.00 – Minggu 23.59 WIB). Satu paket yang dimainkan berkali-kali hanya dihitung hasil terbaiknya. Mulai 30 Nov 2026 setiap paket memberi poin hanya di 2 minggu kalender pertama siswa memainkannya; setelah itu latihan tanpa poin. Keterbatasan (tanpa server): siswa yang sangat paham teknis bisa mencatat "minggu ini" sebagai minggu pertama untuk paket yang sudah lama ia mainkan, tetapi hanya sekali per paket (paling banyak 2 minggu tambahan). Latihan dengan kata sendiri tidak menambah poin.
