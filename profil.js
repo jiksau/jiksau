@@ -10,9 +10,9 @@
 //  nama pendek, jenjang, hewan, tier/XP, lencana petualangan.
 // =====================================================================
 
-import { escapeHtml, shortName, levelLabel, ADVENTURE_MAPS, adventureBadgeSvg } from "./ec-common.js?v=2026-12-05-2";
-import { tierFor, tierBadge, duelOutcome, TIERS } from "./tiers.js?v=2026-12-05-2";
-import { petSvg, stageForTier, itemSvg, PET_SPECIES, STAGES } from "./pets.js?v=2026-12-05-2";
+import { escapeHtml, shortName, levelLabel, ADVENTURE_MAPS, adventureBadgeSvg } from "./ec-common.js?v=2026-12-05-3";
+import { tierFor, tierBadge, duelOutcome, TIERS } from "./tiers.js?v=2026-12-05-3";
+import { petSvg, stageForTier, itemSvg, PET_SPECIES, STAGES } from "./pets.js?v=2026-12-05-3";
 
 const CSS = `
 .pf-ov { position: fixed; inset: 0; z-index: 60; background: rgba(16,24,40,.45); display: grid; align-items: end; justify-items: center; animation: pfIn .15s ease; }
