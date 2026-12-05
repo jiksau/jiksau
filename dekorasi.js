@@ -19,7 +19,7 @@
 //  "Kurangi animasi" di perangkat: salju & kembang api tidak dibuat, lampu diam.
 // =====================================================================
 
-import { holidayPhase } from "./ec-common.js?v=2026-12-05-4";
+import { holidayPhase } from "./ec-common.js?v=2026-12-05-5";
 
 const PREVIEW_KEY = "ec-pratinjau-dekorasi";
 const PHASES = ["liburan", "tahunbaru"];
