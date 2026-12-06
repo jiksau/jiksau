@@ -10,12 +10,13 @@
 //   played      = hari terakhir bermain Bola (sekali sehari)
 //   streak      = hari berturut-turut diberi makan
 //   reward, rewardAt = total koin hadiah runtunan (+20 tiap 7 hari) + waktunya
-//   boss        = peta yang Bolanya sudah diambil
+//   bp, bh, bs  = Bola peta Pantai / Hutan / Gunung Salju sudah diambil (true)
+//                 (6 Des: dulu daftar 'boss', ditolak aturan, diganti tanda per peta)
 //   kw          = minggu (Senin) Kue jahe Tantangan Bersama terakhir diambil
 //   start       = hadiah pembuka (3 Biskuit) sudah diambil
 // Tidak memengaruhi poin/peringkat. Kenyang turun 1 per hari.
 // =====================================================================
-import { escapeHtml } from "./ec-common.js?v=2026-12-06-4";
+import { escapeHtml } from "./ec-common.js?v=2026-12-06-5";
 
 export const FOOD_MAX = 20;
 export const FULL_MAX = 5;
@@ -44,7 +45,8 @@ export const FOOD_KEYS = ["b", "f", "k", "o"];
 const dayMs = (d) => Date.parse(`${d}T00:00:00+07:00`);
 export const daysBetween = (a, b) => (a && b ? Math.round((dayMs(b) - dayMs(a)) / 864e5) : Infinity);
 const cap = (n) => Math.max(0, Math.min(FOOD_MAX, n));
-const clone = (p) => ({ ...(p || {}), ...(p?.boss ? { boss: [...p.boss] } : {}) });
+const clone = (p) => ({ ...(p || {}) });
+export const BOSS_FLAG = { pantai: "bp", hutan: "bh", salju: "bs" };
 
 // Tingkat kenyang hari ini (turun 1 per hari sejak terakhir diberi makan)
 export function fullNow(p, today) {
@@ -66,8 +68,7 @@ export function claimFood(p0, { today, missions = [], bosses = [], holiday = fal
         if (done && !(p.m & (1 << i))) { p.m |= 1 << i; give("b"); }
     });
     if (missions.length === 3 && missions.every(Boolean) && !(p.m & 8)) { p.m |= 8; give(holiday ? "k" : "f"); }
-    p.boss = p.boss || [];
-    bosses.forEach((key) => { if (!p.boss.includes(key)) { p.boss.push(key); give("o"); } });
+    bosses.forEach((key) => { const f = BOSS_FLAG[key]; if (f && !p[f]) { p[f] = true; give("o"); } });
     if (team && p.kw !== team.week) { p.kw = team.week; give("k"); }
     const changed = JSON.stringify(p) !== JSON.stringify(p0 || {});
     return { pantry: p, got, changed };

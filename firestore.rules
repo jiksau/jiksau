@@ -180,7 +180,8 @@ service cloud.firestore {
     //  - spent (koin untuk beli Biskuit) tidak boleh turun, naik paling banyak 10 sekali simpan
     //  - reward (koin hadiah runtunan 7 hari) naik tepat 20, paling cepat 6 hari sekali,
     //    dan rewardAt = waktu sekarang
-    //  - Bola hanya untuk peta yang bosnya sudah dikalahkan
+    //  - Bola hanya untuk peta yang bosnya sudah dikalahkan (tanda bp/bh/bs; daftar 'boss'
+    //    lama ditolak aturan, 6 Des diganti)
     //  - Petunjuk (petunjuk.js): h, hs, hg, hday, hb; beli memakai spent yang sama
     function isCount(m, k, max) {
       return !(k in m) || (m[k] is int && m[k] >= 0 && m[k] <= max);
@@ -196,7 +197,7 @@ service cloud.firestore {
         || (p is map
             && p.keys().hasOnly(['b', 'f', 'k', 'o', 'day', 'm', 'bday', 'bought', 'spent', 'full', 'fed',
                                  'played', 'streak', 'reward', 'rewardAt', 'boss', 'kw', 'start',
-                                 'h', 'hs', 'hg', 'hday', 'hb'])
+                                 'h', 'hs', 'hg', 'hday', 'hb', 'bp', 'bh', 'bs'])
             && isCount(p, 'h', 10) && isCount(p, 'hg', 100) && isCount(p, 'hb', 3) && isDay(p, 'hday')
             && (!('hs' in p) || p.hs is bool)
             && isCount(p, 'b', 20) && isCount(p, 'f', 20) && isCount(p, 'k', 20) && isCount(p, 'o', 20)
@@ -212,11 +213,10 @@ service cloud.firestore {
                 : (p.get('reward', 0) == r0 + 20
                    && p.get('rewardAt', null) == request.time
                    && (!('rewardAt' in q) || request.time >= q.rewardAt + duration.value(6, 'd'))))
-            && (!('boss' in p)
-                || (p.boss is list && p.boss.size() <= 3 && p.boss.hasOnly(['pantai', 'hutan', 'salju'])
-                    && (!p.boss.hasAny(['pantai']) || bossDone(d, 'pantai'))
-                    && (!p.boss.hasAny(['hutan']) || bossDone(d, 'hutan'))
-                    && (!p.boss.hasAny(['salju']) || bossDone(d, 'salju')))));
+            && !('boss' in p)
+            && (!('bp' in p) || (p.bp == true && bossDone(d, 'pantai')))
+            && (!('bh' in p) || (p.bh == true && bossDone(d, 'hutan')))
+            && (!('bs' in p) || (p.bs == true && bossDone(d, 'salju'))));
     }
 
     // Kode kelas ada, aktif, dan jenjangnya sama dengan yang dipakai siswa.

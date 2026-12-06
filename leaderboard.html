@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="game-ui.css?v=2026-12-06-4">
+    <link rel="stylesheet" href="game-ui.css?v=2026-12-06-5">
     <style>
         body { visibility: hidden; } /* Tampil setelah login terverifikasi */
 
@@ -424,11 +424,11 @@
             weekKeyFor, previousWeekKey, weekEndMs, weekRangeLabel, shortName, weeklyPoints,
             rankPlayers, levelRanking, seasonKeyFor, seasonWeeks, seasonName as seasonNameOf, seasonRangeLabel, seasonRanking,
             isHolidaySeason, isHolidayTime, adventureBadges
-        } from "./ec-common.js?v=2026-12-06-4";
-        import { loadHistory, archiveFinishedWeeks, loadSeasonWeeks, computeWeek } from "./weekly-results.js?v=2026-12-06-4";
-        import { tierFor, xpByUser, tierBadge } from "./tiers.js?v=2026-12-06-4";
-        import { petSvg, stageForTier, publicPet, itemSvg } from "./pets.js?v=2026-12-06-4";
-        import { openProfile } from "./profil.js?v=2026-12-06-4";
+        } from "./ec-common.js?v=2026-12-06-5";
+        import { loadHistory, archiveFinishedWeeks, loadSeasonWeeks, computeWeek } from "./weekly-results.js?v=2026-12-06-5";
+        import { tierFor, xpByUser, tierBadge } from "./tiers.js?v=2026-12-06-5";
+        import { petSvg, stageForTier, publicPet, itemSvg } from "./pets.js?v=2026-12-06-5";
+        import { openProfile } from "./profil.js?v=2026-12-06-5";
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -875,8 +875,8 @@
         });
 
     </script>
-    <script type="module" src="notifications.js?v=2026-12-06-4"></script>
+    <script type="module" src="notifications.js?v=2026-12-06-5"></script>
     <!-- Dekorasi musiman (lampu header; salju/kembang api hanya di Beranda) -->
-    <script type="module" src="dekorasi.js?v=2026-12-06-4"></script>
+    <script type="module" src="dekorasi.js?v=2026-12-06-5"></script>
 </body>
 </html>
