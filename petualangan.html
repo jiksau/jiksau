@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <title>Petualangan - ExtraCourse</title>
-    <link rel="stylesheet" href="game-ui.css?v=2026-12-05-7">
+    <link rel="stylesheet" href="game-ui.css?v=2026-12-06-2">
     <style>
         /* ===== Peta ===== */
         .adv-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -130,17 +130,17 @@
         import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-auth.js";
         import { getFirestore, doc, getDoc, updateDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
-        import "./game-scores.js?v=2026-12-05-7";
-        import { isAnswerCorrect, normalizeAnswer, shuffled } from "./word-source.js?v=2026-12-05-7";
-        import { choicesFor } from "./daily.js?v=2026-12-05-7";
+        import "./game-scores.js?v=2026-12-06-2";
+        import { isAnswerCorrect, normalizeAnswer, shuffled } from "./word-source.js?v=2026-12-06-2";
+        import { choicesFor } from "./daily.js?v=2026-12-06-2";
         import {
             firebaseConfig, ADMIN_EMAIL, escapeHtml, ADVENTURE_MAPS, ADVENTURE_STOP_SIZE, ADVENTURE_BOSS_SIZE,
             ADVENTURE_BOSS_LIVES, stopStars, bossStars, adventureProgress, dayKeyFor, adventureBadges, adventureBadgeSvg
-        } from "./ec-common.js?v=2026-12-05-7";
-        import { HINT_SVG, HINT_PER_STOP, HINT_PER_BOSS, HINT_STAR_CAP, hintCount, claimHints, letterHint, wrongToHide } from "./petunjuk.js?v=2026-12-05-7";
-        import { loadHistory } from "./weekly-results.js?v=2026-12-05-7";
-        import { tierFor, xpByUser } from "./tiers.js?v=2026-12-05-7";
-        import { petSvg, stageForTier, itemById, itemSvg } from "./pets.js?v=2026-12-05-7";
+        } from "./ec-common.js?v=2026-12-06-2";
+        import { HINT_SVG, HINT_PER_STOP, HINT_PER_BOSS, HINT_STAR_CAP, hintCount, claimHints, letterHint, wrongToHide } from "./petunjuk.js?v=2026-12-06-2";
+        import { loadHistory } from "./weekly-results.js?v=2026-12-06-2";
+        import { tierFor, xpByUser } from "./tiers.js?v=2026-12-06-2";
+        import { petSvg, stageForTier, itemById, itemSvg } from "./pets.js?v=2026-12-06-2";
 
         const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -663,6 +663,6 @@
         });
     </script>
     <!-- Dekorasi musiman (lampu header) -->
-    <script type="module" src="dekorasi.js?v=2026-12-05-7"></script>
+    <script type="module" src="dekorasi.js?v=2026-12-06-2"></script>
 </body>
 </html>
