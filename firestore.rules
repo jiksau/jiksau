@@ -175,20 +175,13 @@ service cloud.firestore {
         && d.adventure[key] is list && d.adventure[key].size() == 7 && d.adventure[key][6] > 0;
     }
 
-    // Makanan hewan (users.pantry, makanan.js). Hanya tampilan & hadiah kecil,
-    // tidak memengaruhi poin/peringkat. Yang dijaga ketat hanya yang menyangkut koin:
-    //  - spent (koin untuk beli Biskuit) tidak boleh turun, naik paling banyak 10 sekali simpan
-    //  - reward (koin hadiah runtunan 7 hari) naik tepat 20, paling cepat 6 hari sekali,
-    //    dan rewardAt = waktu sekarang
-    //  - Bola hanya untuk peta yang bosnya sudah dikalahkan (tanda bp/bh/bs; daftar 'boss'
-    //    lama ditolak aturan, 6 Des diganti)
-    //  - Petunjuk (petunjuk.js): h, hs, hg, hday, hb; beli memakai spent yang sama
-    function isCount(m, k, max) {
-      return !(k in m) || (m[k] is int && m[k] >= 0 && m[k] <= max);
-    }
-    function isDay(m, k) {
-      return !(k in m) || (m[k] is string && m[k].matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'));
-    }
+    // Makanan hewan + Petunjuk (users.pantry, makanan.js/petunjuk.js). Hanya tampilan & hadiah
+    // kecil, tidak memengaruhi poin/peringkat. 6 Des: pemeriksaan per isian (jumlah 0-20, format
+    // tanggal) DIHAPUS karena aturan users sudah mendekati batas jumlah pemeriksaan Firestore per
+    // permintaan, sehingga isian baru ditolak. Yang tetap dijaga hanya yang menyangkut koin:
+    //  - spent (koin belanja Biskuit/Petunjuk) tidak boleh turun, naik paling banyak 10 sekali simpan
+    //  - reward (koin runtunan 7 hari) naik tepat 20, paling cepat 6 hari sekali, rewardAt = sekarang
+    //  - Bola hanya untuk peta yang bosnya sudah dikalahkan (tanda bp/bh/bs)
     function isValidPantry(d, o) {
       let p = d.get('pantry', {});
       let q = o.get('pantry', {});
@@ -196,27 +189,19 @@ service cloud.firestore {
       return !('pantry' in d)
         || (p is map
             && p.keys().hasOnly(['b', 'f', 'k', 'o', 'day', 'm', 'bday', 'bought', 'spent', 'full', 'fed',
-                                 'played', 'streak', 'reward', 'rewardAt', 'boss', 'kw', 'start',
+                                 'played', 'streak', 'reward', 'rewardAt', 'kw', 'start',
                                  'h', 'hs', 'hg', 'hday', 'hb', 'bp', 'bh', 'bs'])
-            && isCount(p, 'h', 10) && isCount(p, 'hg', 100) && isCount(p, 'hb', 3) && isDay(p, 'hday')
-            && (!('hs' in p) || p.hs is bool)
-            && isCount(p, 'b', 20) && isCount(p, 'f', 20) && isCount(p, 'k', 20) && isCount(p, 'o', 20)
-            && isCount(p, 'm', 15) && isCount(p, 'bought', 3) && isCount(p, 'full', 5) && isCount(p, 'streak', 100000)
-            && isDay(p, 'day') && isDay(p, 'bday') && isDay(p, 'fed') && isDay(p, 'played') && isDay(p, 'kw')
-            && (!('start' in p) || p.start is bool)
             && p.get('spent', 0) is int
             && p.get('spent', 0) >= q.get('spent', 0)
             && p.get('spent', 0) <= q.get('spent', 0) + 10
-            && p.get('reward', 0) is int
             && (p.get('reward', 0) == r0
                 ? p.get('rewardAt', null) == q.get('rewardAt', null)
                 : (p.get('reward', 0) == r0 + 20
                    && p.get('rewardAt', null) == request.time
                    && (!('rewardAt' in q) || request.time >= q.rewardAt + duration.value(6, 'd'))))
-            && !('boss' in p)
-            && (!('bp' in p) || (p.bp == true && bossDone(d, 'pantai')))
-            && (!('bh' in p) || (p.bh == true && bossDone(d, 'hutan')))
-            && (!('bs' in p) || (p.bs == true && bossDone(d, 'salju'))));
+            && (p.get('bp', false) == q.get('bp', false) || bossDone(d, 'pantai'))
+            && (p.get('bh', false) == q.get('bh', false) || bossDone(d, 'hutan'))
+            && (p.get('bs', false) == q.get('bs', false) || bossDone(d, 'salju')));
     }
 
     // Kode kelas ada, aktif, dan jenjangnya sama dengan yang dipakai siswa.

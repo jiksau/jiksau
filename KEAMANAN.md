@@ -232,6 +232,10 @@ Koleksi baru `duels/{id}`: `from, fromName, fromLevel, to, toName, toLevel, pack
 
 `pets/{uid}` boleh berisi `badges` (daftar `pantai`/`hutan`/`salju`, maks. 3). Setiap lencana hanya diterima jika bos peta itu sudah dikalahkan di `users/{uid}.adventure` (`isValidBadges` + `bossDone`). Profil teman hanya membaca `pets` dan hasil mingguan (sudah terbuka untuk anggota), tidak membaca `users` siswa lain.
 
+## Batas jumlah pemeriksaan aturan users (6 Des 2026)
+
+Aturan update `users` memanggil banyak pemeriksaan sekaligus (toko, barang baru, petualangan, hewan, pantry). Firestore membatasi jumlah pemeriksaan per permintaan; saat batas terlewati, penyimpanan ditolak (permission-denied) walau datanya benar. Ini terjadi 5-6 Des: isian pantry baru (Kue jahe, Buah, Bola) selalu ditolak. Perbaikan: `isValidPantry` hanya menjaga hal yang menyangkut koin (spent, reward/rewardAt, tanda Bola bp/bh/bs + bossDone); pemeriksaan jumlah 0-20 dan format tanggal dihapus. Akibat: siswa bisa mengubah jumlah makanan/Petunjuk sendiri lewat konsol (hanya tampilan, tanpa koin/poin). ATURAN KE DEPAN: jangan menambah pemeriksaan per isian di aturan users; jaga hanya yang menyangkut koin/poin, dan uji isian baru langsung di Firebase (akun uji) sebelum dianggap selesai.
+
 ## Uji makanan hewan (setelah memasang aturan terbaru, 5 Des 2026)
 
 `users.pantry` dijaga `isValidPantry`: jumlah makanan 0–20, `spent` (koin beli Biskuit) tidak boleh turun dan naik paling banyak 10 sekali simpan, `reward` (koin runtunan) naik tepat 20 paling cepat 6 hari sekali dengan `rewardAt` = waktu server, Bola hanya untuk peta yang bosnya sudah dikalahkan. Jumlah makanan sendiri tidak dijaga ketat (hanya tampilan; dampaknya kecil). Uji: buka Beranda dengan hewan yang sudah menetas, pastikan dapat 3 Biskuit pembuka, beri makan, beli 1 Biskuit (koin berkurang 10, juga di Toko).
