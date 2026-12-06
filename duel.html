@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <title>Duel - ExtraCourse</title>
-    <link rel="stylesheet" href="game-ui.css?v=2026-12-06-2">
+    <link rel="stylesheet" href="game-ui.css?v=2026-12-06-4">
     <style>
         .duel-hero { position: relative; border-radius: 20px; padding: 16px; color: #fff; overflow: hidden; background: linear-gradient(130deg, #6a4fd6, #9b6ff0); box-shadow: 0 6px 18px rgba(16,30,60,.14); }
         .duel-hero h2 { margin: 0; font-size: 20px; }
@@ -165,14 +165,14 @@
     <script type="module">
         import { getApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
         import { getFirestore, collection, query, where, getDocs, addDoc, updateDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore.js";
-        import "./game-scores.js?v=2026-12-06-2";
-        import { escapeHtml, shortName, levelLabel, weekKeyFor, dayKeyFor } from "./ec-common.js?v=2026-12-06-2";
-        import { shuffled, normalizeAnswer } from "./word-source.js?v=2026-12-06-2";
-        import { choicesFor } from "./daily.js?v=2026-12-06-2";
-        import { loadHistory, computeWeek } from "./weekly-results.js?v=2026-12-06-2";
-        import { tierFor, tierBadge, xpByUser, coinsEarned, duelCoins, pendingStake, duelOutcome, duelExpired, duelOpen, DUEL_STAKES, DUEL_EXPIRE_MS, COIN_ICON } from "./tiers.js?v=2026-12-06-2";
-        import { petSvg, stageForTier, itemSvg, spentCoins } from "./pets.js?v=2026-12-06-2";
-        import { openProfile } from "./profil.js?v=2026-12-06-2";
+        import "./game-scores.js?v=2026-12-06-4";
+        import { escapeHtml, shortName, levelLabel, weekKeyFor, dayKeyFor } from "./ec-common.js?v=2026-12-06-4";
+        import { shuffled, normalizeAnswer } from "./word-source.js?v=2026-12-06-4";
+        import { choicesFor } from "./daily.js?v=2026-12-06-4";
+        import { loadHistory, computeWeek } from "./weekly-results.js?v=2026-12-06-4";
+        import { tierFor, tierBadge, xpByUser, coinsEarned, duelCoins, pendingStake, duelOutcome, duelExpired, duelOpen, DUEL_STAKES, DUEL_EXPIRE_MS, COIN_ICON } from "./tiers.js?v=2026-12-06-4";
+        import { petSvg, stageForTier, itemSvg, spentCoins } from "./pets.js?v=2026-12-06-4";
+        import { openProfile } from "./profil.js?v=2026-12-06-4";
 
         const $ = (id) => document.getElementById(id);
         const SIZE = 10, SECONDS = 10, DAILY_LIMIT = 5, EXPIRE_MS = DUEL_EXPIRE_MS;
@@ -493,6 +493,6 @@
         });
         $("doneBack").addEventListener("click", renderList);
     </script>
-    <script type="module" src="dekorasi.js?v=2026-12-06-2"></script>
+    <script type="module" src="dekorasi.js?v=2026-12-06-4"></script>
 </body>
 </html>
