@@ -1,0 +1,78 @@
+{
+  "week": "2026-12-07",
+  "theme": "Celebrations & Decorations",
+  "packs": [
+    {
+      "title": "Liburan: Celebrations & Decorations · SD",
+      "type": "kosakata",
+      "level": "SD",
+      "tier": 3,
+      "items": [
+        { "q": "balloon", "a": "balon" },
+        { "q": "candle", "a": "lilin" },
+        { "q": "gift", "a": "hadiah / kado" },
+        { "q": "ribbon", "a": "pita" },
+        { "q": "star", "a": "bintang" },
+        { "q": "bell", "a": "lonceng / bel" },
+        { "q": "cake", "a": "kue" },
+        { "q": "flower", "a": "bunga" },
+        { "q": "colorful", "a": "berwarna-warni" },
+        { "q": "hang", "a": "menggantung / menggantungkan" }
+      ]
+    },
+    {
+      "title": "Liburan: Celebrations & Decorations · SMP",
+      "type": "kosakata",
+      "level": "SMP",
+      "tier": 3,
+      "items": [
+        { "q": "decorate", "a": "menghias" },
+        { "q": "celebrate", "a": "merayakan" },
+        { "q": "fireworks", "a": "kembang api" },
+        { "q": "lantern", "a": "lentera / lampion" },
+        { "q": "invitation", "a": "undangan" },
+        { "q": "guest", "a": "tamu" },
+        { "q": "wrapping paper", "a": "kertas kado / kertas pembungkus" },
+        { "q": "greeting card", "a": "kartu ucapan" },
+        { "q": "Christmas tree", "a": "pohon Natal" },
+        { "q": "confetti", "a": "konfeti / guntingan kertas warna-warni" }
+      ]
+    },
+    {
+      "title": "Liburan: Celebrations & Decorations · SMA",
+      "type": "kosakata",
+      "level": "SMA",
+      "tier": 3,
+      "items": [
+        { "q": "festive", "a": "meriah" },
+        { "q": "ornament", "a": "ornamen / hiasan" },
+        { "q": "celebration", "a": "perayaan" },
+        { "q": "tradition", "a": "tradisi" },
+        { "q": "gathering", "a": "pertemuan / acara kumpul" },
+        { "q": "occasion", "a": "acara / peristiwa" },
+        { "q": "commemorate", "a": "memperingati" },
+        { "q": "illuminate", "a": "menerangi" },
+        { "q": "put up", "a": "memasang" },
+        { "q": "sparkle", "a": "berkilau / berkelap-kelip" }
+      ]
+    },
+    {
+      "title": "Liburan: Celebrations & Decorations · Semua Jenjang",
+      "type": "kosakata",
+      "level": "SEMUA",
+      "tier": 3,
+      "items": [
+        { "q": "holiday", "a": "liburan / hari libur" },
+        { "q": "together", "a": "bersama / bersama-sama" },
+        { "q": "share", "a": "berbagi" },
+        { "q": "cheerful", "a": "ceria / riang" },
+        { "q": "surprise", "a": "kejutan" },
+        { "q": "wish", "a": "harapan / keinginan" },
+        { "q": "enjoy", "a": "menikmati" },
+        { "q": "joy", "a": "kegembiraan / sukacita" },
+        { "q": "song", "a": "lagu" },
+        { "q": "end of year", "a": "akhir tahun" }
+      ]
+    }
+  ]
+}
