@@ -480,12 +480,14 @@ export function adventureBadgeSvg(key, px = 34, on = true) {
 // Sendiri tidak dihitung). Jika total mencapai target, semua siswa yang
 // menyumbang minimal 1 poin mendapat TEAM.prize (diberikan saat admin membuka
 // admin.html mulai 4 Jan 01.00 WIB, bersama hadiah juara).
-// target: diisi setelah minggu 30 Nov - 6 Des selesai (angka saran ada di
-// tab Skor admin). 0 = belum ditetapkan, bilah di Beranda belum tampil.
+// target: ditetapkan pemilik 7 Des 2026 = 8.500 poin (saran tab Skor admin
+// dari minggu 30 Nov - 6 Des: 2.653 x 4 x 80% = 8.490, dibulatkan).
+// Nama event disetujui pemilik 4 Des: "Misi Kembang Api".
+// 0 = belum ditetapkan, bilah di Beranda belum tampil.
 export const TEAM = {
-    title: "Tantangan Bersama",
+    title: "Misi Kembang Api",
     weeks: seasonWeeks(HOLIDAY.season),
-    target: 0,
+    target: 8500,
     prize: "syal-kembang-api",
     prizeName: "Syal kembang api",
 };
