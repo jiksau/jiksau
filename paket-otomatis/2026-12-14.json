@@ -1,0 +1,78 @@
+{
+  "week": "2026-12-14",
+  "theme": "Holiday Trips",
+  "packs": [
+    {
+      "title": "Liburan: Holiday Trips · SD",
+      "type": "kosakata",
+      "level": "SD",
+      "tier": 1,
+      "items": [
+        { "q": "car", "a": "mobil" },
+        { "q": "bus", "a": "bus" },
+        { "q": "train", "a": "kereta / kereta api" },
+        { "q": "ship", "a": "kapal" },
+        { "q": "airplane", "a": "pesawat / pesawat terbang" },
+        { "q": "bag", "a": "tas" },
+        { "q": "map", "a": "peta" },
+        { "q": "road", "a": "jalan" },
+        { "q": "beach", "a": "pantai" },
+        { "q": "grandmother", "a": "nenek" }
+      ]
+    },
+    {
+      "title": "Liburan: Holiday Trips · SMP",
+      "type": "kosakata",
+      "level": "SMP",
+      "tier": 1,
+      "items": [
+        { "q": "suitcase", "a": "koper" },
+        { "q": "ticket", "a": "tiket / karcis" },
+        { "q": "airport", "a": "bandara / bandar udara" },
+        { "q": "train station", "a": "stasiun kereta / stasiun" },
+        { "q": "passenger", "a": "penumpang" },
+        { "q": "trip", "a": "perjalanan / wisata" },
+        { "q": "travel", "a": "bepergian / melakukan perjalanan" },
+        { "q": "hometown", "a": "kampung halaman" },
+        { "q": "souvenir", "a": "oleh-oleh / cendera mata" },
+        { "q": "traffic jam", "a": "macet / kemacetan" }
+      ]
+    },
+    {
+      "title": "Liburan: Holiday Trips · SMA",
+      "type": "kosakata",
+      "level": "SMA",
+      "tier": 1,
+      "items": [
+        { "q": "destination", "a": "tujuan / tempat tujuan" },
+        { "q": "itinerary", "a": "rencana perjalanan / jadwal perjalanan" },
+        { "q": "luggage", "a": "bagasi / barang bawaan" },
+        { "q": "departure", "a": "keberangkatan" },
+        { "q": "arrival", "a": "kedatangan" },
+        { "q": "accommodation", "a": "penginapan / akomodasi" },
+        { "q": "relatives", "a": "kerabat / sanak saudara" },
+        { "q": "reunion", "a": "reuni / pertemuan kembali" },
+        { "q": "set off", "a": "berangkat / memulai perjalanan" },
+        { "q": "sightseeing", "a": "bertamasya / jalan-jalan melihat pemandangan" }
+      ]
+    },
+    {
+      "title": "Liburan: Holiday Trips · Semua Jenjang",
+      "type": "kosakata",
+      "level": "SEMUA",
+      "tier": 1,
+      "items": [
+        { "q": "visit", "a": "mengunjungi / berkunjung" },
+        { "q": "family", "a": "keluarga" },
+        { "q": "happy", "a": "senang / bahagia" },
+        { "q": "photo", "a": "foto" },
+        { "q": "far", "a": "jauh" },
+        { "q": "near", "a": "dekat" },
+        { "q": "arrive", "a": "tiba / sampai" },
+        { "q": "leave", "a": "berangkat / pergi / meninggalkan" },
+        { "q": "village", "a": "desa / kampung" },
+        { "q": "long", "a": "panjang / lama" }
+      ]
+    }
+  ]
+}
