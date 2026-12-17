@@ -608,8 +608,8 @@
             escapeHtml, friendlyAuthError, PACK_TYPES, PACK_ALL_LEVELS, packTypeLabel, packLevelLabel,
             parsePackText, packToText, PACK_TIERS, announcementHtml, packStatus, PACK_STATUS_LABEL,
             TEAM, teamProgress, teamTargetSuggestion, finishedWeeks, weekKeyFor as teamWeekKey, weekRangeLabel as teamRangeLabel
-        } from "./ec-common.js?v=2026-12-07";
-        import { archiveFinishedWeeks, awardHolidayPrize, awardTeamPrize, getWeekResult, computeWeek } from "./weekly-results.js?v=2026-12-07";
+        } from "./ec-common.js?v=2026-12-17";
+        import { archiveFinishedWeeks, awardHolidayPrize, awardTeamPrize, getWeekResult, computeWeek } from "./weekly-results.js?v=2026-12-17";
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -1412,7 +1412,7 @@
                 const parts = [];
                 if (last) parts.push(`Saran target Tantangan Bersama dari minggu ${escapeHtml(teamRangeLabel(last.week))}: <b>${teamTargetSuggestion(last.total).toLocaleString('id-ID')}</b> poin (4 minggu x 80%).`);
                 parts.push(TEAM.target > 0
-                    ? `Target ditetapkan: <b>${TEAM.target.toLocaleString('id-ID')}</b> poin. Terkumpul sejauh ini (minggu Musim Liburan yang tampil di tabel): ${team.total.toLocaleString('id-ID')} poin dari ${team.players} siswa.`
+                    ? `Target ditetapkan: <b>${TEAM.target.toLocaleString('id-ID')}</b> poin. Terkumpul sejauh ini (hanya minggu misi yang tampil di tabel): ${team.total.toLocaleString('id-ID')} poin dari ${team.players} siswa.`
                     : 'Target belum ditetapkan (TEAM.target di ec-common.js), jadi bilah di Beranda belum tampil.');
                 $('teamInfo').innerHTML = parts.join(' ');
             } catch (e) {

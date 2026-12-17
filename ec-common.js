@@ -479,18 +479,25 @@ export function adventureBadgeSvg(key, px = 34, on = true) {
 // hasil terbaik + Tantangan Harian, tanpa bonus musim; latihan dan Kata
 // Sendiri tidak dihitung). Jika total mencapai target, semua siswa yang
 // menyumbang minimal 1 poin mendapat TEAM.prize (diberikan saat admin membuka
-// admin.html mulai 4 Jan 01.00 WIB, bersama hadiah juara).
+// admin.html setelah minggu terakhir TEAM.weeks selesai + 1 jam).
+// Diperpanjang pemilik 17 Des 2026 sampai 31 Jan 2027 (tambah minggu 4, 11, 18,
+// 25 Jan) karena banyak siswa libur les; target tetap 8.500. Musim Liburan,
+// dekorasi, dan barang Toko tetap berakhir 3 Jan (HOLIDAY.end).
 // target: ditetapkan pemilik 7 Des 2026 = 8.500 poin (saran tab Skor admin
 // dari minggu 30 Nov - 6 Des: 2.653 x 4 x 80% = 8.490, dibulatkan).
 // Nama event disetujui pemilik 4 Des: "Misi Kembang Api".
 // 0 = belum ditetapkan, bilah di Beranda belum tampil.
 export const TEAM = {
     title: "Misi Kembang Api",
-    weeks: seasonWeeks(HOLIDAY.season),
+    weeks: [...seasonWeeks(HOLIDAY.season), ...seasonWeeks("2027-01")],
+    end: Date.parse("2027-02-01T00:00:00+07:00"), // 31 Jan 23.59 WIB
+    endLabel: "31 Jan",
     target: 8500,
     prize: "syal-kembang-api",
     prizeName: "Syal kembang api",
 };
+// Misi sedang berjalan? (dipakai banner Beranda, juga setelah Musim Liburan selesai)
+export const isTeamTime = (now = Date.now()) => TEAM.target > 0 && weekKeyFor(new Date(now)) >= TEAM.weeks[0] && now < TEAM.end;
 // weeks: [{week, ranking}] -> { total, players } (players = jumlah penyumbang)
 export function teamProgress(weeks) {
     const uids = new Set();
